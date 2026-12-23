@@ -20,8 +20,8 @@ const DEFAULT_NEWS = [
     title: 'Rilis Mod & Showcase YouTube FanStudio',
     summary: 'Nantikan video preview mod keren GTA SA / SA-MP seperti crosshair custom, kill effect, recorder ringan, dan mod UI lainnya.',
     date: '23 Des 2026',
-    image: '',
-    url: 'https://www.youtube.com/',
+    image: '../../assets/youtube.png',
+    url: 'https://www.youtube.com/@CenturyofLifan',
     urlLabel: 'Tonton Video'
   },
   {
@@ -30,7 +30,7 @@ const DEFAULT_NEWS = [
     title: 'FanLauncher v1.0.0 Resmi Dirilis',
     summary: 'Sudah mendukung direct inject samp.dll, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.',
     date: '23 Des 2026',
-    image: '',
+    image: '../../assets/github.png',
     url: 'https://github.com/LifanXian/FanLauncher/releases',
     urlLabel: 'Lihat Rilis'
   },
@@ -38,9 +38,9 @@ const DEFAULT_NEWS = [
     id: 'news-event-placeholder',
     category: 'event',
     title: 'Info Event & Komunitas Mendatang',
-    summary: 'Slot ini siap dipakai untuk pengumuman turnamen, gathering RP, atau giveaway modpack eksklusif dari FanStudio.',
-    date: '23 Des 2026',
-    image: '',
+    summary: 'jangan ketinggalan event yang akan di adakan!!!!',
+    date: '15 January 2027',
+    image: '../../assets/event.png',
     url: DISCORD_URL,
     urlLabel: 'Info Lengkap'
   }
