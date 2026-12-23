@@ -1,6 +1,6 @@
 # FanLauncher — SA-MP 0.3.7 / open.mp Desktop Launcher
 
-Launcher desktop **sungguhan** (bukan simulasi) bergaya **FiveM (Cfx.re)** buatan **FanStudio**, sudah terpasang ikon **FanStudio (`build/icon.ico`)** dan wallpaper malam **Grove Street Families (`assets/wallpaper.jpg`)**.
+Launcher desktop buatan **FanStudio**, sudah terpasang ikon **FanStudio (`build/icon.ico`)** dan wallpaper malam **Grove Street Families (`assets/wallpaper.jpg`)**.
 
 ---
 
