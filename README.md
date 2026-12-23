@@ -39,7 +39,6 @@ Install **Node.js LTS** (versi 20 atau 22 ke atas) dari [https://nodejs.org/](ht
 - Klik 2x file **`build-windows.bat`**.
 - Tunggu hingga selesai, folder **`dist\`** akan terbuka otomatis berisi:
   - `FanLauncher-Setup-1.0.0.exe` (Installer lengkap seperti SA-MP installer dengan shortcut Desktop & ikon FanStudio).
-  - `FanLauncher-Portable-1.0.0.exe` (Versi langsung pakai tanpa install).
 
 ---
 
