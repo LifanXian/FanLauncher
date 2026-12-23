@@ -20,6 +20,9 @@ const { queryServer } = require('./samp-query');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const DEFAULT_SERVERS_PATH = path.join(__dirname, '..', '..', 'data', 'default-servers.json');
+const LOCAL_NEWS_PATH = path.join(__dirname, '..', '..', 'data', 'news.json');
+const NEWS_FEED_URL = 'https://raw.githubusercontent.com/LifanXian/FanLauncher/main/data/news.json';
+const NEWS_CACHE_TTL_MS = 5 * 60 * 1000;
 const SPLASH_MIN_MS = 2600;
 
 let mainWindow = null;
@@ -38,9 +41,10 @@ let downloadCancelled = false;
 let packInstallInFlight = false;
 let updaterInitialized = false;
 
-// Cache foto server dari weburl agar tidak fetch berulang kali
+// Cache foto server dari weburl & cache berita
 const serverImageCache = new Map();
 const IMAGE_CACHE_TTL_MS = 10 * 60 * 1000;
+let newsCache = { at: 0, data: null };
 
 function srvKey(s = {}) {
   return `${String(s.ip || '').trim().toLowerCase()}:${Number(s.port) || 7777}`;
@@ -368,6 +372,7 @@ function loadStore() {
     audioEnabled: true,
     audioVolume: 0.28,
     modpackUrl: '',
+    newsFeedUrl: NEWS_FEED_URL,
     characterSlots: [],
     servers: loadDefaultServers(),
     history: [],
@@ -440,6 +445,104 @@ function parseValidPort(rawPort) {
   if (rawPort === undefined || rawPort === null || rawPort === '') return 7777;
   const n = Number(rawPort);
   return Number.isInteger(n) && n >= 1 && n <= 65535 ? n : NaN;
+}
+
+// ==================== NEWS FEED (GitHub JSON + Fallback Lokal) ====================
+function normalizeNewsPayload(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : []);
+  const allowedCats = new Set(['server', 'youtube', 'launcher', 'event']);
+  const items = list
+    .filter((it) => it && typeof it === 'object' && String(it.title || '').trim())
+    .map((it, idx) => {
+      const cat = String(it.category || 'server').trim().toLowerCase();
+      return {
+        id: String(it.id || `news-${idx + 1}`),
+        category: allowedCats.has(cat) ? cat : 'server',
+        title: String(it.title || '').trim(),
+        summary: String(it.summary || '').trim(),
+        date: String(it.date || '').trim(),
+        image: String(it.image || '').trim(),
+        url: String(it.url || '').trim(),
+        urlLabel: String(it.urlLabel || '').trim(),
+        featured: Boolean(it.featured),
+      };
+    });
+
+  return {
+    items,
+    updatedAt: (!Array.isArray(raw) && raw && raw.updatedAt) ? String(raw.updatedAt) : (items[0]?.date || ''),
+  };
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'FanLauncher/1.0',
+        Accept: 'application/json, text/plain',
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchNewsFeed(options = {}) {
+  const force = Boolean(options && options.force);
+  if (!force && newsCache.data && Date.now() - newsCache.at < NEWS_CACHE_TTL_MS) {
+    return newsCache.data;
+  }
+
+  const cfg = loadStore();
+  const feedUrl = String(cfg.newsFeedUrl || NEWS_FEED_URL).trim();
+
+  if (feedUrl && isPublicHttpUrl(feedUrl)) {
+    try {
+      const raw = await fetchJsonWithTimeout(feedUrl, 5000);
+      const parsed = normalizeNewsPayload(raw);
+      if (parsed.items.length > 0) {
+        const result = {
+          ok: true,
+          source: 'remote',
+          sourceLabel: 'Berita tersinkronisasi dari feed online GitHub FanLauncher.',
+          updatedAt: parsed.updatedAt,
+          items: parsed.items,
+        };
+        newsCache = { at: Date.now(), data: result };
+        return result;
+      }
+    } catch {}
+  }
+
+  // Fallback ke data/news.json lokal bila tersedia
+  try {
+    if (fs.existsSync(LOCAL_NEWS_PATH)) {
+      const rawLocal = JSON.parse(fs.readFileSync(LOCAL_NEWS_PATH, 'utf8'));
+      const parsedLocal = normalizeNewsPayload(rawLocal);
+      if (parsedLocal.items.length > 0) {
+        return {
+          ok: true,
+          source: 'local',
+          sourceLabel: 'Menampilkan berita dari file lokal data/news.json.',
+          updatedAt: parsedLocal.updatedAt,
+          items: parsedLocal.items,
+        };
+      }
+    }
+  } catch {}
+
+  return {
+    ok: false,
+    source: 'fallback',
+    items: [],
+    error: 'Feed berita online belum tersedia.',
+  };
 }
 
 // ==================== SERVER IMAGE FETCHER ====================
@@ -1417,6 +1520,9 @@ ipcMain.handle('install-update', () => {
   }
   return { ok: true };
 });
+
+// News Feed IPC
+ipcMain.handle('fetch-news', async (_e, opts = {}) => fetchNewsFeed(opts));
 
 // Bootstrap & Config
 ipcMain.handle('get-bootstrap', async () => {

@@ -2,6 +2,57 @@
 
 const DISCORD_URL = 'https://discord.gg/s5qq4ZYKEq';
 
+const DEFAULT_NEWS = [
+  {
+    id: 'news-welcome-server',
+    category: 'server',
+    title: 'Selamat Datang di Halaman Berita FanLauncher',
+    summary: 'Semua pengumuman server, jadwal maintenance, rilis mod terbaru di YouTube FanStudio, dan info event akan tampil di sini.',
+    date: '24 Des 2026',
+    image: '../../assets/wallpaper.png',
+    url: DISCORD_URL,
+    urlLabel: 'Join Discord',
+    featured: true
+  },
+  {
+    id: 'news-yt-showcase',
+    category: 'youtube',
+    title: 'Rilis Mod & Showcase YouTube FanStudio',
+    summary: 'Nantikan video preview mod keren GTA SA / SA-MP seperti crosshair custom, kill effect, recorder ringan, dan mod UI lainnya.',
+    date: '23 Des 2026',
+    image: '',
+    url: 'https://www.youtube.com/',
+    urlLabel: 'Tonton Video'
+  },
+  {
+    id: 'news-launcher-v1',
+    category: 'launcher',
+    title: 'FanLauncher v1.0.0 Resmi Dirilis',
+    summary: 'Sudah mendukung direct inject samp.dll, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.',
+    date: '23 Des 2026',
+    image: '',
+    url: 'https://github.com/LifanXian/FanLauncher/releases',
+    urlLabel: 'Lihat Rilis'
+  },
+  {
+    id: 'news-event-placeholder',
+    category: 'event',
+    title: 'Info Event & Komunitas Mendatang',
+    summary: 'Slot ini siap dipakai untuk pengumuman turnamen, gathering RP, atau giveaway modpack eksklusif dari FanStudio.',
+    date: '23 Des 2026',
+    image: '',
+    url: DISCORD_URL,
+    urlLabel: 'Info Lengkap'
+  }
+];
+
+const NEWS_CATEGORY_META = {
+  server: { label: 'Server', icon: 'bi-hdd-network-fill', cls: 'cat-server' },
+  youtube: { label: 'Mod & YouTube', icon: 'bi-youtube', cls: 'cat-youtube' },
+  launcher: { label: 'Launcher', icon: 'bi-rocket-takeoff-fill', cls: 'cat-launcher' },
+  event: { label: 'Event', icon: 'bi-megaphone-fill', cls: 'cat-event' }
+};
+
 const RP_TIPS = [
   'Gunakan /me untuk mendeskripsikan aksi karakter dan /do untuk menjelaskan kondisi sekitar.',
   'Hormati FearRP: hargai nyawa karaktermu saat berada dalam ancaman senjata atau bahaya besar.',
@@ -15,6 +66,10 @@ const state = {
   config: {},
   servers: [],
   history: [],
+  news: [...DEFAULT_NEWS],
+  newsFilter: 'all',
+  newsSource: 'Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.',
+  newsUpdatedAt: '24 Des 2026',
   liveMap: {}, // key "ip:port" -> query result
   lastQueryAt: {}, // key "ip:port" -> timestamp ms
   serverImages: {}, // key "ip:port" -> image URL from weburl
@@ -56,6 +111,11 @@ function isSafeImageUrl(url) {
   return /^(https?:\/\/|file:\/\/|data:image\/|\.\.?\/)/i.test(url.trim());
 }
 
+function isSafeExternalUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return /^https?:\/\//i.test(url.trim());
+}
+
 function toast(msg, kind = 'info') {
   const container = $('toast-container');
   if (!container) return;
@@ -68,6 +128,7 @@ function toast(msg, kind = 'info') {
 
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
+  el.onclick = () => el.remove();
 
   const inner = document.createElement('div');
   inner.style.display = 'flex';
@@ -85,6 +146,9 @@ function toast(msg, kind = 'info') {
   inner.appendChild(text);
   el.appendChild(inner);
   container.appendChild(el);
+  while (container.children.length > 2) {
+    container.firstElementChild?.remove();
+  }
   setTimeout(() => el.remove(), 3600);
 }
 
@@ -243,6 +307,7 @@ function switchTab(tabId) {
   document.querySelectorAll('.nav-link').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tabId}`));
   if (tabId === 'servers') renderServerTable();
+  if (tabId === 'news') renderNewsView();
   if (tabId === 'files') renderFilesView();
   if (tabId === 'settings') populateSettingsForm();
 }
@@ -367,6 +432,147 @@ function renderHome() {
   } else {
     $('feed-registry-status').textContent = 'Berjalan di luar Windows (mode uji UI / pratinjau).';
   }
+}
+
+// ==================== NEWS VIEW (BERITA & PENGUMUMAN) ====================
+function getNewsMeta(category) {
+  return NEWS_CATEGORY_META[category] || NEWS_CATEGORY_META.server;
+}
+
+async function loadNews(showToast = false) {
+  const btn = $('btn-news-refresh');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Memuat...';
+  }
+
+  try {
+    if (window.fanAPI?.fetchNews) {
+      const res = await window.fanAPI.fetchNews();
+      if (res && res.ok && Array.isArray(res.items) && res.items.length > 0) {
+        state.news = res.items;
+        state.newsUpdatedAt = res.updatedAt || res.items[0].date || state.newsUpdatedAt;
+        state.newsSource = res.sourceLabel || 'Berita tersinkronisasi dari server online FanLauncher.';
+        if (showToast) toast(`Berhasil memuat ${res.items.length} berita terbaru.`, 'ok');
+      } else {
+        state.news = [...DEFAULT_NEWS];
+        state.newsSource = 'Menampilkan berita lokal bawaan launcher (feed online belum tersedia).';
+        if (showToast) toast('Menampilkan berita bawaan launcher.', 'info');
+      }
+    } else {
+      state.news = [...DEFAULT_NEWS];
+      state.newsSource = 'Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.';
+      if (showToast) toast('Daftar berita dimuat ulang.', 'info');
+    }
+  } catch {
+    state.news = [...DEFAULT_NEWS];
+    state.newsSource = 'Gagal mengambil feed online, menampilkan berita lokal.';
+    if (showToast) toast('Gagal memuat feed berita online.', 'err');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang';
+    }
+    renderNewsView();
+  }
+}
+
+function renderNewsView() {
+  const featuredEl = $('news-featured');
+  const gridEl = $('news-grid');
+  const emptyEl = $('news-empty');
+  if (!featuredEl || !gridEl || !emptyEl) return;
+
+  const totalEl = $('news-count-total');
+  const updatedEl = $('news-last-updated');
+  const sourceEl = $('news-source-status');
+  if (totalEl) totalEl.textContent = String(state.news.length);
+  if (updatedEl) updatedEl.textContent = state.newsUpdatedAt || '-';
+  if (sourceEl) sourceEl.textContent = state.newsSource || '';
+
+  const term = (($('news-search')?.value) || '').trim().toLowerCase();
+  const filtered = state.news.filter((item) => {
+    const catOk = state.newsFilter === 'all' || item.category === state.newsFilter;
+    if (!catOk) return false;
+    if (!term) return true;
+    const hay = `${item.title || ''} ${item.summary || ''} ${item.category || ''} ${item.date || ''}`.toLowerCase();
+    return hay.includes(term);
+  });
+
+  if (!filtered.length) {
+    featuredEl.classList.add('hidden');
+    featuredEl.innerHTML = '';
+    gridEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+
+  const showFeatured = state.newsFilter === 'all' && !term;
+  const featuredItem = showFeatured ? (filtered.find((n) => n.featured) || filtered[0]) : null;
+  const listItems = featuredItem ? filtered.filter((n) => n !== featuredItem) : filtered;
+
+  if (featuredItem) {
+    const meta = getNewsMeta(featuredItem.category);
+    const imgSrc = isSafeImageUrl(featuredItem.image) ? featuredItem.image.trim() : '../../assets/wallpaper.png';
+    const hasLink = isSafeExternalUrl(featuredItem.url);
+    featuredEl.classList.remove('hidden');
+    featuredEl.innerHTML = `
+      <div class="news-featured-media">
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(featuredItem.title)}" />
+      </div>
+      <div class="news-featured-body">
+        <div class="news-card-meta">
+          <span class="news-badge ${meta.cls}"><i class="bi ${meta.icon}"></i>${escapeHtml(meta.label)}</span>
+          <span class="news-date">${escapeHtml(featuredItem.date || '')}</span>
+        </div>
+        <h3 class="news-featured-title">${escapeHtml(featuredItem.title)}</h3>
+        <p class="news-featured-text">${escapeHtml(featuredItem.summary)}</p>
+        ${hasLink ? `
+          <div class="news-card-actions">
+            <button class="btn-crimson" data-external-url="${escapeHtml(featuredItem.url)}">
+              <i class="bi bi-box-arrow-up-right me-1"></i>${escapeHtml(featuredItem.urlLabel || 'Buka Tautan')}
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    featuredEl.classList.add('hidden');
+    featuredEl.innerHTML = '';
+  }
+
+  gridEl.innerHTML = listItems.map((item) => {
+    const meta = getNewsMeta(item.category);
+    const hasImg = isSafeImageUrl(item.image);
+    const hasLink = isSafeExternalUrl(item.url);
+    return `
+      <article class="news-card">
+        <div class="news-card-media">
+          ${hasImg
+            ? `<img src="${escapeHtml(item.image.trim())}" alt="${escapeHtml(item.title)}" />`
+            : `<div class="news-card-media-fallback"><i class="bi ${meta.icon}"></i></div>`
+          }
+        </div>
+        <div class="news-card-body">
+          <div class="news-card-meta">
+            <span class="news-badge ${meta.cls}"><i class="bi ${meta.icon}"></i>${escapeHtml(meta.label)}</span>
+            <span class="news-date">${escapeHtml(item.date || '')}</span>
+          </div>
+          <div class="news-card-title">${escapeHtml(item.title)}</div>
+          <p class="news-card-text">${escapeHtml(item.summary)}</p>
+          ${hasLink ? `
+            <div class="news-card-actions">
+              <button class="btn-glass-sm" data-external-url="${escapeHtml(item.url)}">
+                <i class="bi bi-box-arrow-up-right me-1"></i>${escapeHtml(item.urlLabel || 'Selengkapnya')}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
 }
 
 // ==================== SERVER BROWSER & INSPECTOR ====================
@@ -1528,7 +1734,7 @@ function wireEvents() {
   document.querySelectorAll('[data-go-server-filter]').forEach((el) => {
     el.addEventListener('click', () => {
       state.srvTab = el.dataset.goServerFilter;
-      document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.srvTab === state.srvTab));
+      document.querySelectorAll('[data-srv-tab]').forEach((b) => b.classList.toggle('active', b.dataset.srvTab === state.srvTab));
       switchTab('servers');
     });
   });
@@ -1631,10 +1837,10 @@ function wireEvents() {
   $('btn-files-detect').onclick = handleDetectReg;
 
   // Servers view
-  document.querySelectorAll('.seg-btn').forEach((b) => {
+  document.querySelectorAll('[data-srv-tab]').forEach((b) => {
     b.onclick = () => {
       state.srvTab = b.dataset.srvTab;
-      document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+      document.querySelectorAll('[data-srv-tab]').forEach((x) => x.classList.toggle('active', x === b));
       renderServerTable();
     };
   });
@@ -1644,6 +1850,21 @@ function wireEvents() {
   });
   $('btn-srv-add').onclick = $('btn-home-add').onclick;
   $('btn-srv-refresh').onclick = refreshAllServers;
+
+  // News view
+  document.querySelectorAll('[data-news-filter]').forEach((b) => {
+    b.onclick = () => {
+      state.newsFilter = b.dataset.newsFilter;
+      document.querySelectorAll('[data-news-filter]').forEach((x) => x.classList.toggle('active', x === b));
+      renderNewsView();
+    };
+  });
+  if ($('news-search')) {
+    $('news-search').addEventListener('input', renderNewsView);
+  }
+  if ($('btn-news-refresh')) {
+    $('btn-news-refresh').onclick = () => loadNews(true);
+  }
 
   $('btn-insp-connect').onclick = () => {
     const pool = state.srvTab === 'history' ? state.history : state.servers;
@@ -2083,6 +2304,7 @@ async function init() {
     renderHome();
     renderFilesView();
     populateSettingsForm();
+    renderNewsView();
 
     // Langsung nyalakan audio ambient otomatis saat launcher dibuka
     if (state.config.audioEnabled !== false) {

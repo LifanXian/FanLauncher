@@ -27,6 +27,9 @@ contextBridge.exposeInMainWorld('fanAPI', {
     return () => ipcRenderer.removeListener('update-status', fn);
   },
 
+  // News Feed
+  fetchNews: (opts = {}) => ipcRenderer.invoke('fetch-news', opts),
+
   // Files & Registry
   selectGtaFolder: () => ipcRenderer.invoke('select-gta-folder'),
   selectWallpaper: () => ipcRenderer.invoke('select-wallpaper'),

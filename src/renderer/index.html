@@ -29,6 +29,9 @@
           <button class="nav-link" data-tab="servers">
             <i class="bi bi-hdd-network-fill me-1"></i>Server
           </button>
+          <button class="nav-link" data-tab="news">
+            <i class="bi bi-newspaper me-1"></i>Berita
+          </button>
           <button class="nav-link" data-tab="files">
             <i class="bi bi-folder2-open me-1"></i>File &amp; Mod
           </button>
@@ -189,7 +192,9 @@
                 <i class="bi bi-megaphone-fill bi-glow-pink"></i>
                 <span>Update Terkini</span>
               </div>
-              <span class="update-pill-live"><i class="bi bi-broadcast me-1"></i>TERBARU</span>
+              <button class="update-pill-live" data-tab="news" title="Buka semua berita" style="border:0;cursor:pointer;">
+                <i class="bi bi-broadcast me-1"></i>TERBARU
+              </button>
             </div>
 
             <!-- Changelog / Pemberitahuan Update Launcher -->
@@ -367,6 +372,109 @@
               <div class="insp-section">
                 <div class="insp-sec-head"><i class="bi bi-people-fill me-1"></i>Pemain Aktif</div>
                 <div id="insp-players-list" class="player-list"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: NEWS (BERITA & PENGUMUMAN) ==================== -->
+      <section id="view-news" class="view">
+        <div class="panel-header">
+          <div>
+            <h2><i class="bi bi-newspaper bi-glow-pink me-2"></i>Berita &amp; Pengumuman</h2>
+            <p class="sub">Info terbaru seputar server, rilis mod keren di YouTube FanStudio, update launcher, dan event komunitas.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-news-refresh" class="btn-glass-sm">
+              <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
+            </button>
+            <button
+              id="btn-news-youtube"
+              class="btn-crimson"
+              data-external-url="https://www.youtube.com/"
+            >
+              <i class="bi bi-youtube me-1"></i>Buka YouTube
+            </button>
+          </div>
+        </div>
+
+        <div class="news-toolbar">
+          <div class="seg-tabs" id="news-filter-tabs">
+            <button class="seg-btn active" data-news-filter="all">
+              <i class="bi bi-grid-fill me-1"></i>Semua
+            </button>
+            <button class="seg-btn" data-news-filter="server">
+              <i class="bi bi-hdd-network-fill me-1"></i>Server
+            </button>
+            <button class="seg-btn" data-news-filter="youtube">
+              <i class="bi bi-youtube me-1"></i>Mod &amp; YouTube
+            </button>
+            <button class="seg-btn" data-news-filter="launcher">
+              <i class="bi bi-rocket-takeoff-fill me-1"></i>Launcher
+            </button>
+            <button class="seg-btn" data-news-filter="event">
+              <i class="bi bi-megaphone-fill me-1"></i>Event
+            </button>
+          </div>
+          <input id="news-search" type="text" class="text-input search-input" placeholder="Cari berita, mod, atau pengumuman..." />
+        </div>
+
+        <div class="news-layout">
+          <div class="news-main">
+            <!-- Featured / Sorotan Berita Utama (diisi dari renderer.js) -->
+            <div id="news-featured" class="news-featured glass-panel hidden"></div>
+
+            <!-- Grid Kartu Berita (diisi dari renderer.js) -->
+            <div id="news-grid" class="news-grid"></div>
+
+            <!-- Empty State -->
+            <div id="news-empty" class="empty-state glass-panel hidden">
+              <i class="bi bi-journal-text fs-3 d-block mb-2 opacity-50"></i>
+              <strong>Belum ada berita di kategori ini</strong>
+              <p class="muted-sm mb-0 mt-1">Pengumuman server, mod baru, atau video YouTube terbaru akan tampil di sini.</p>
+            </div>
+          </div>
+
+          <aside class="news-sidebar">
+            <div class="glass-panel card-pad news-side-card">
+              <div class="news-side-title">
+                <i class="bi bi-broadcast text-danger me-1"></i>Info Kanal &amp; Sumber
+              </div>
+              <p class="muted-sm" id="news-source-status">Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.</p>
+              <div class="news-meta-line">
+                <span>Total Artikel</span>
+                <strong id="news-count-total">0</strong>
+              </div>
+              <div class="news-meta-line">
+                <span>Pembaruan Terakhir</span>
+                <strong id="news-last-updated">-</strong>
+              </div>
+            </div>
+
+            <div class="glass-panel card-pad news-side-card">
+              <div class="news-side-title">
+                <i class="bi bi-link-45deg bi-glow-pink me-1"></i>Tautan Cepat
+              </div>
+              <div class="news-quick-links">
+                <button
+                  class="btn-glass-sm news-link-btn"
+                  data-external-url="https://discord.gg/s5qq4ZYKEq"
+                >
+                  <i class="bi bi-discord me-2" style="color:#818cf8;"></i>Join Discord FanStudio
+                </button>
+                <button
+                  class="btn-glass-sm news-link-btn"
+                  data-external-url="https://github.com/LifanXian/FanLauncher/releases"
+                >
+                  <i class="bi bi-github me-2"></i>Cek Rilis FanLauncher
+                </button>
+                <button
+                  class="btn-glass-sm news-link-btn"
+                  data-tab="files"
+                >
+                  <i class="bi bi-box-seam-fill me-2 text-info"></i>Buka Modpack Manager
+                </button>
               </div>
             </div>
           </aside>
