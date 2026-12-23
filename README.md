@@ -15,8 +15,8 @@ Launcher desktop **sungguhan** (bukan simulasi) bergaya **FiveM (Cfx.re)** buata
    - Protokol UDP asli SA-MP (`'i'` info, `'p'` ping RTT ms, `'r'` rules server, `'d'` daftar pemain/scoreboard).
    - Grafik ping live pada panel inspector server.
 
-3. **Layar Pilih Karakter (Slot Nickname) & Loading Screen FiveM**
-   - Kelola hingga **4 slot karakter RP** (default Slot 1: `Fans_Corleon`). Saat klik **MASUK KOTA**, nama slot otomatis ditulis ke Windows Registry sebelum membuka game.
+3. **Layar Pilih Karakter (Slot Nickname) & Loading Screen**
+   - Kelola hingga **slot karakter RP** (default Slot 1: `Fans_Corleon`). Saat klik **MASUK KOTA**, nama slot otomatis ditulis ke Windows Registry sebelum membuka game.
    - Loading screen sinematik menampilkan **progres nyata**: tulis Registry → handshake UDP server → verifikasi `gta_sa.exe` & `samp.exe` → jalankan client → pantau proses `gta_sa.exe` lewat `tasklist`.
    - Musik ambient sintesis opsional (Web Audio API) yang bisa dinyalakan/dimatikan.
 
