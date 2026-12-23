@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>FanLauncher</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f4f6fb;
+      user-select: none;
+    }
+
+    body.fade-out .card {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 31, 90, 0.22), transparent 52%),
+        radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.16), transparent 48%),
+        linear-gradient(155deg, #0b0e16 0%, #07090e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      overflow: hidden;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Efek garis scan halus */
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.04) 50%,
+        transparent 65%
+      );
+      transform: translateX(-100%);
+      animation: sheen 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #ff1f5a;
+      border-right-color: rgba(56, 189, 248, 0.7);
+      animation: spin 1.6s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 31, 90, 0.45));
+    }
+
+    .ring-inner {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-bottom-color: rgba(255, 31, 90, 0.6);
+      animation: spinReverse 2.4s linear infinite;
+    }
+
+    .logo-wrap img {
+      max-width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+      animation: logoPop 0.7s cubic-bezier(0.16, 1, 0.3, 1), pulse 2.2s ease-in-out 0.7s infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 31, 90, 0.35));
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: riseIn 0.5s ease 0.2s forwards;
+    }
+
+    .title span {
+      color: #ff1f5a;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+      margin-top: -10px;
+      opacity: 0;
+      animation: riseIn 0.5s ease 0.35s forwards;
+    }
+
+    .progress-box {
+      width: 66%;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 6px;
+      opacity: 0;
+      animation: riseIn 0.4s ease 0.4s forwards;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff1f5a, #ff5f85, #38bdf8);
+      box-shadow: 0 0 12px rgba(255, 31, 90, 0.65);
+      animation: loadBar 2.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    #statusText {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.68);
+      letter-spacing: 0.3px;
+      opacity: 0;
+      animation: riseIn 0.4s ease 0.45s forwards;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes logoPop {
+      0% { opacity: 0; transform: scale(0.6); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      to { transform: rotate(-360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes sheen {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes loadBar {
+      0% { width: 8%; }
+      45% { width: 58%; }
+      80% { width: 88%; }
+      100% { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap">
+      <div class="ring"></div>
+      <div class="ring-inner"></div>
+      <img src="../../assets/icon.png" alt="FanStudio" />
+    </div>
+    <div class="title">Fan<span>Launcher</span></div>
+    <div class="subtitle">SA-MP &bull; FanStudio</div>
+    <div class="progress-box">
+      <div class="progress-bar"></div>
+    </div>
+    <div id="statusText">Menyiapkan modul SA-MP...</div>
+  </div>
+
+  <script>
+    const steps = [
+      'Menyiapkan modul SA-MP...',
+      'Memeriksa Registry & folder GTA...',
+      'Menghubungkan layanan launcher...',
+      'Siap dibuka!'
+    ];
+    const el = document.getElementById('statusText');
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx += 1;
+      if (idx >= steps.length) {
+        clearInterval(timer);
+        return;
+      }
+      el.textContent = steps[idx];
+    }, 620);
+  </script>
+</body>
+</html>
