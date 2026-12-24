@@ -11,6 +11,16 @@ const NEWS_CATEGORY_META = {
   partner: { label: 'Partner', icon: 'bi-patch-check-fill', cls: 'cat-partner' }
 };
 
+const FIREBASE_DB_URL = 'https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app';
+const FORUM_LIKED_KEY = 'fanlauncher_forum_liked_v2';
+const FORUM_OWNED_KEY = 'fanlauncher_forum_owned_v2';
+
+const FORUM_CATEGORY_META = {
+  trending: { label: 'Trending', icon: 'bi-fire', cls: 'cat-trending' },
+  modpack: { label: 'Forum Modpack', icon: 'bi-box-seam-fill', cls: 'cat-modpack' },
+  umum: { label: 'Diskusi Umum', icon: 'bi-chat-dots-fill', cls: 'cat-umum' }
+};
+
 const RP_TIPS = [
   'Gunakan /me untuk mendeskripsikan aksi karakter dan /do untuk menjelaskan kondisi sekitar.',
   'Hormati FearRP: hargai nyawa karaktermu saat berada dalam ancaman senjata atau bahaya besar.',
@@ -20,7 +30,7 @@ const RP_TIPS = [
 ];
 
 const state = {
-  version: '1.0.0',
+  version: '1.0.3',
   config: {},
   servers: [],
   history: [],
@@ -28,6 +38,13 @@ const state = {
   newsFilter: 'all',
   newsSource: 'Memuat berita dari data/news.json...',
   newsUpdatedAt: '-',
+  forumThreads: [],
+  forumLikedIds: [],
+  forumOwnedIds: [],
+  forumLoading: false,
+  forumError: '',
+  forumFilter: 'trending',
+  forumSelectedId: null,
   liveMap: {}, // key "ip:port" -> query result
   lastQueryAt: {}, // key "ip:port" -> timestamp ms
   serverImages: {}, // key "ip:port" -> image URL from weburl
@@ -54,6 +71,7 @@ const state = {
 };
 
 let newsAutoTimer = null;
+let forumAutoTimer = null;
 let lastNewsSignature = '';
 
 const srvKey = (s) => `${String(s.ip).trim().toLowerCase()}:${Number(s.port)}`;
@@ -306,6 +324,10 @@ function switchTab(tabId) {
     renderNewsView();
     loadNews(false, { silent: true, force: true }).catch(() => {});
   }
+  if (tabId === 'forum') {
+    renderForumView();
+    fetchForumThreads({ silent: true }).catch(() => {});
+  }
   if (tabId === 'files') renderFilesView();
   if (tabId === 'settings') populateSettingsForm();
 }
@@ -328,7 +350,7 @@ function updateSummary() {
   $('count-hist').textContent = state.history.length;
   $('home-subtitle').textContent = `${favs.length} server favorit • ${onlineCount} aktif merespons UDP`;
   $('display-nickname').textContent = state.config.nickname || 'Player';
-  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.0'}`;
+  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.3'}`;
 }
 
 // ==================== HOME VIEW ====================
@@ -610,6 +632,381 @@ function renderNewsView() {
       </article>
     `;
   }).join('');
+}
+
+// ==================== FORUM KOMUNITAS (Firebase Realtime Database) ====================
+function loadForumLocalIds(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+}
+
+function saveForumLocalIds(key, ids) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+  } catch {}
+}
+
+function normalizeForumReplies(rawReplies) {
+  if (!rawReplies) return [];
+  const arr = Array.isArray(rawReplies) ? rawReplies : Object.values(rawReplies);
+  return arr
+    .filter((r) => r && typeof r === 'object' && r.text)
+    .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+}
+
+function normalizeForumMap(rawData) {
+  if (!rawData || typeof rawData !== 'object') return [];
+  return Object.entries(rawData)
+    .map(([key, t]) => {
+      if (!t || typeof t !== 'object') return null;
+      return {
+        id: String(t.id || key),
+        category: String(t.category || 'umum'),
+        title: String(t.title || ''),
+        author: String(t.author || 'Player'),
+        date: String(t.date || ''),
+        createdAt: Number(t.createdAt) || 0,
+        likes: Math.max(0, Number(t.likes) || 0),
+        body: String(t.body || ''),
+        replies: normalizeForumReplies(t.replies)
+      };
+    })
+    .filter((t) => t && t.title && t.body)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+async function fetchForumThreads({ silent = false, showToast = false } = {}) {
+  const btn = $('btn-forum-refresh');
+  if (!silent) {
+    state.forumLoading = true;
+    state.forumError = '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Memuat...';
+    }
+  }
+
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/forum.json?t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.forumThreads = normalizeForumMap(data);
+    state.forumError = '';
+
+    if (state.forumSelectedId && !state.forumThreads.some((t) => t.id === state.forumSelectedId)) {
+      state.forumSelectedId = state.forumThreads[0]?.id || null;
+    } else if (!state.forumSelectedId && state.forumThreads.length) {
+      state.forumSelectedId = state.forumThreads[0].id;
+    }
+
+    const activeReplyInput = $('forum-reply-input');
+    const isTypingReply = Boolean(activeReplyInput && document.activeElement === activeReplyInput);
+    renderForumList();
+    if (!isTypingReply) {
+      renderForumDetail();
+    }
+
+    if (showToast) toast(`Forum disinkronkan (${state.forumThreads.length} topik).`, 'ok');
+  } catch (err) {
+    state.forumError = 'Gagal terhubung ke server forum online.';
+    if (!silent) {
+      renderForumList();
+      if (showToast) toast('Gagal memuat forum dari Firebase.', 'err');
+    }
+  } finally {
+    state.forumLoading = false;
+    if (!silent && btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang';
+    }
+  }
+}
+
+function startForumAutoRefresh(intervalMs = 10000) {
+  if (forumAutoTimer) clearInterval(forumAutoTimer);
+  forumAutoTimer = setInterval(() => {
+    if ($('view-forum')?.classList.contains('active')) {
+      fetchForumThreads({ silent: true }).catch(() => {});
+    }
+  }, intervalMs);
+}
+
+function getForumAuthorName() {
+  return (state.config && state.config.nickname) || $('display-nickname')?.textContent?.trim() || 'Player';
+}
+
+function getForumCatMeta(cat) {
+  return FORUM_CATEGORY_META[cat] || FORUM_CATEGORY_META.trending;
+}
+
+function isForumThreadMine(thread) {
+  if (!thread) return false;
+  return state.forumOwnedIds.includes(thread.id);
+}
+
+function renderForumList() {
+  const listEl = $('forum-list');
+  if (!listEl) return;
+
+  if (state.forumLoading && !state.forumThreads.length) {
+    listEl.innerHTML = `
+      <div class="empty-state glass-panel">
+        <i class="bi bi-arrow-repeat bi-spin fs-4 d-block mb-2 opacity-50"></i>
+        Memuat topik dari server forum...
+      </div>
+    `;
+    return;
+  }
+
+  if (state.forumError && !state.forumThreads.length) {
+    listEl.innerHTML = `
+      <div class="empty-state glass-panel">
+        <i class="bi bi-wifi-off fs-4 d-block mb-2 text-danger opacity-75"></i>
+        ${escapeHtml(state.forumError)}<br />
+        <small class="opacity-75">Periksa koneksi internet atau Rules Realtime Database.</small>
+      </div>
+    `;
+    return;
+  }
+
+  const q = (($('forum-search')?.value) || '').trim().toLowerCase();
+  let items = [...state.forumThreads];
+
+  if (state.forumFilter === 'trending') {
+    items.sort((a, b) => ((b.likes || 0) + (b.replies?.length || 0) * 2) - ((a.likes || 0) + (a.replies?.length || 0) * 2));
+  } else {
+    items = items.filter((t) => t.category === state.forumFilter);
+  }
+
+  if (q) {
+    items = items.filter((t) =>
+      `${t.title || ''} ${t.body || ''} ${t.author || ''}`.toLowerCase().includes(q)
+    );
+  }
+
+  if (!items.length) {
+    listEl.innerHTML = `
+      <div class="empty-state glass-panel">
+        <i class="bi bi-chat-square-dots fs-4 d-block mb-2 opacity-50"></i>
+        Belum ada topik di kategori ini. Klik <strong>Buat Topik</strong> untuk memulai diskusi!
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = items.map((t) => {
+    const meta = getForumCatMeta(t.category);
+    const replyCount = Array.isArray(t.replies) ? t.replies.length : 0;
+    const isLiked = state.forumLikedIds.includes(t.id);
+    return `
+      <div class="forum-card ${t.id === state.forumSelectedId ? 'selected' : ''}" data-forum-id="${escapeHtml(t.id)}">
+        <div class="forum-card-top">
+          <span class="forum-badge ${meta.cls}"><i class="bi ${meta.icon}"></i>${escapeHtml(meta.label)}</span>
+          <span class="news-date">${escapeHtml(t.date || '')}</span>
+        </div>
+        <div class="forum-card-title">${escapeHtml(t.title)}</div>
+        <div class="forum-card-snippet">${escapeHtml(t.body)}</div>
+        <div class="forum-card-meta">
+          <span><i class="bi bi-person me-1"></i>${escapeHtml(t.author || 'Player')}</span>
+          <div class="forum-stats">
+            <span><i class="bi ${isLiked ? 'bi-heart-fill text-danger' : 'bi-heart'} me-1"></i>${Number(t.likes) || 0}</span>
+            <span><i class="bi bi-chat-dots me-1"></i>${replyCount}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('.forum-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      state.forumSelectedId = card.dataset.forumId;
+      renderForumList();
+      renderForumDetail();
+    });
+  });
+}
+
+function renderForumDetail() {
+  const detailEl = $('forum-detail');
+  if (!detailEl) return;
+
+  const thread = state.forumThreads.find((t) => t.id === state.forumSelectedId);
+  if (!thread) {
+    detailEl.innerHTML = `
+      <div class="insp-placeholder">
+        <i class="bi bi-chat-left-text fs-4 d-block mb-2 opacity-50"></i>
+        ${state.forumThreads.length
+          ? 'Pilih topik di sebelah kiri untuk membaca penjelasan dan mulai berdiskusi.'
+          : 'Belum ada topik. Klik <strong>Buat Topik</strong> untuk memulai diskusi pertama!'}
+      </div>
+    `;
+    return;
+  }
+
+  const meta = getForumCatMeta(thread.category);
+  const isLiked = state.forumLikedIds.includes(thread.id);
+  const canDelete = isForumThreadMine(thread);
+  const replies = Array.isArray(thread.replies) ? thread.replies : [];
+  const repliesHtml = replies.length
+    ? replies.map((r) => `
+        <div class="forum-reply-item">
+          <div class="forum-reply-head">
+            <span class="forum-reply-author">${escapeHtml(r.author || 'Player')}</span>
+            <span class="forum-reply-time">${escapeHtml(r.time || '')}</span>
+          </div>
+          <div class="forum-reply-text">${escapeHtml(r.text || '')}</div>
+        </div>
+      `).join('')
+    : '<div class="muted-sm" style="text-align:center; padding:18px 0;">Belum ada tanggapan. Jadilah yang pertama membalas!</div>';
+
+  detailEl.innerHTML = `
+    <div class="forum-detail-head">
+      <div class="forum-detail-toprow">
+        <span class="forum-badge ${meta.cls}"><i class="bi ${meta.icon}"></i>${escapeHtml(meta.label)}</span>
+        <span class="news-date">${escapeHtml(thread.date || '')}</span>
+      </div>
+      <div class="forum-detail-title">${escapeHtml(thread.title)}</div>
+      <div class="forum-detail-body">${escapeHtml(thread.body)}</div>
+      <div class="forum-detail-actions">
+        <div class="forum-action-group">
+          <button id="btn-forum-like" class="mini-btn${isLiked ? ' is-liked' : ''}">
+            <i class="bi ${isLiked ? 'bi-heart-fill text-danger' : 'bi-heart'} me-1"></i>${isLiked ? 'Disukai' : 'Suka'} (${Number(thread.likes) || 0})
+          </button>
+          ${canDelete ? `
+            <button id="btn-forum-delete" class="mini-btn btn-delete-topic" title="Hapus topik ini">
+              <i class="bi bi-trash3-fill me-1"></i>Hapus
+            </button>
+          ` : ''}
+        </div>
+        <span class="muted-sm"><i class="bi bi-person me-1"></i>Oleh ${escapeHtml(thread.author || 'Player')}</span>
+      </div>
+    </div>
+    <div class="forum-replies-list" id="forum-replies-list">${repliesHtml}</div>
+    <div class="forum-chat-box">
+      <input id="forum-reply-input" type="text" class="text-input" placeholder="Tulis tanggapan atau chat kamu..." />
+      <button id="btn-forum-send" class="btn-crimson">
+        <i class="bi bi-send-fill me-1"></i>Kirim
+      </button>
+    </div>
+  `;
+
+  $('btn-forum-like')?.addEventListener('click', async () => {
+    const likeBtn = $('btn-forum-like');
+    if (likeBtn) likeBtn.disabled = true;
+
+    const idx = state.forumLikedIds.indexOf(thread.id);
+    const nextLiked = idx < 0;
+    const prevLikes = Number(thread.likes) || 0;
+    const nextLikes = nextLiked ? prevLikes + 1 : Math.max(0, prevLikes - 1);
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/forum/${encodeURIComponent(thread.id)}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ likes: nextLikes })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      if (nextLiked) state.forumLikedIds.push(thread.id);
+      else state.forumLikedIds.splice(idx, 1);
+      thread.likes = nextLikes;
+      saveForumLocalIds(FORUM_LIKED_KEY, state.forumLikedIds);
+      renderForumList();
+      renderForumDetail();
+    } catch {
+      toast('Gagal memperbarui like di server.', 'err');
+      if (likeBtn) likeBtn.disabled = false;
+    }
+  });
+
+  $('btn-forum-delete')?.addEventListener('click', async () => {
+    if (!canDelete) return;
+    const delBtn = $('btn-forum-delete');
+    if (delBtn) delBtn.disabled = true;
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/forum/${encodeURIComponent(thread.id)}.json`, {
+        method: 'DELETE'
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      state.forumThreads = state.forumThreads.filter((t) => t.id !== thread.id);
+      state.forumLikedIds = state.forumLikedIds.filter((id) => id !== thread.id);
+      state.forumOwnedIds = state.forumOwnedIds.filter((id) => id !== thread.id);
+      state.forumSelectedId = state.forumThreads[0]?.id || null;
+      saveForumLocalIds(FORUM_LIKED_KEY, state.forumLikedIds);
+      saveForumLocalIds(FORUM_OWNED_KEY, state.forumOwnedIds);
+      renderForumList();
+      renderForumDetail();
+      toast('Topik berhasil dihapus.', 'info');
+    } catch {
+      toast('Gagal menghapus topik dari server.', 'err');
+      if (delBtn) delBtn.disabled = false;
+    }
+  });
+
+  const sendReply = async () => {
+    const input = $('forum-reply-input');
+    const sendBtn = $('btn-forum-send');
+    const text = (input?.value || '').trim();
+    if (!text) return;
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const reply = {
+      author: getForumAuthorName(),
+      time: `${hh}:${mm}`,
+      createdAt: Date.now(),
+      text
+    };
+
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/forum/${encodeURIComponent(thread.id)}/replies.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reply)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      if (!Array.isArray(thread.replies)) thread.replies = [];
+      thread.replies.push(reply);
+      if (input) input.value = '';
+      renderForumList();
+      renderForumDetail();
+      const list = $('forum-replies-list');
+      if (list) list.scrollTop = list.scrollHeight;
+    } catch {
+      toast('Gagal mengirim balasan ke server.', 'err');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  };
+
+  $('btn-forum-send')?.addEventListener('click', sendReply);
+  $('forum-reply-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendReply();
+    }
+  });
+}
+
+function renderForumView() {
+  if (state.forumSelectedId && !state.forumThreads.some((t) => t.id === state.forumSelectedId)) {
+    state.forumSelectedId = state.forumThreads[0]?.id || null;
+  }
+  renderForumList();
+  renderForumDetail();
 }
 
 // ==================== SERVER BROWSER & INSPECTOR ====================
@@ -1695,7 +2092,6 @@ async function startRealLoading(nickname) {
   if (res && res.ok) {
     $('btn-load-cancel').classList.add('hidden');
     $('btn-load-close').classList.remove('hidden');
-    // Hindari menjadwalkan timer ulang jika event onLaunchComplete sudah berjalan
     if (!state.launchCompleted) {
       state.autoCloseTimer = setTimeout(returnHomeAfterLaunch, 1800);
     }
@@ -1742,17 +2138,22 @@ function wireEvents() {
     }
   });
 
-  // Auto-cek berita terbaru saat jendela FanLauncher kembali aktif
+  // Auto-cek berita & forum terbaru saat jendela FanLauncher kembali aktif
   window.addEventListener('focus', () => {
     if ($('view-news')?.classList.contains('active')) {
       loadNews(false, { silent: true, force: true }).catch(() => {});
+    }
+    if ($('view-forum')?.classList.contains('active')) {
+      fetchForumThreads({ silent: true }).catch(() => {});
     }
   });
 
   // Keyboard shortcuts untuk modal & overlay
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!$('modal-add-server').classList.contains('hidden')) {
+      if (!$('modal-forum-new')?.classList.contains('hidden')) {
+        $('modal-forum-new').classList.add('hidden');
+      } else if (!$('modal-add-server').classList.contains('hidden')) {
         $('modal-add-server').classList.add('hidden');
       } else if (!$('modal-nickname').classList.contains('hidden')) {
         $('modal-nickname').classList.add('hidden');
@@ -1912,6 +2313,78 @@ function wireEvents() {
     $('btn-news-refresh').onclick = () => loadNews(true);
   }
 
+  // Forum view (Firebase Realtime Database)
+  document.querySelectorAll('#forum-tabs .seg-btn').forEach((b) => {
+    b.onclick = () => {
+      state.forumFilter = b.dataset.cat;
+      document.querySelectorAll('#forum-tabs .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+      renderForumList();
+    };
+  });
+  if ($('forum-search')) {
+    $('forum-search').addEventListener('input', renderForumList);
+  }
+  if ($('btn-forum-refresh')) {
+    $('btn-forum-refresh').onclick = () => fetchForumThreads({ silent: false, showToast: true });
+  }
+  if ($('btn-forum-new')) {
+    $('btn-forum-new').onclick = () => {
+      $('forum-new-title').value = '';
+      $('forum-new-body').value = '';
+      $('modal-forum-new')?.classList.remove('hidden');
+      $('forum-new-title')?.focus();
+    };
+  }
+  if ($('btn-forum-cancel')) {
+    $('btn-forum-cancel').onclick = () => $('modal-forum-new')?.classList.add('hidden');
+  }
+  if ($('btn-forum-submit')) {
+    $('btn-forum-submit').onclick = async () => {
+      const submitBtn = $('btn-forum-submit');
+      const cat = $('forum-new-cat')?.value || 'umum';
+      const title = ($('forum-new-title')?.value || '').trim();
+      const body = ($('forum-new-body')?.value || '').trim();
+      if (!title || !body) {
+        return toast('Judul dan penjelasan topik wajib diisi.', 'err');
+      }
+
+      const id = `f-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const newThread = {
+        id,
+        category: cat,
+        title,
+        author: getForumAuthorName(),
+        date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+        createdAt: Date.now(),
+        likes: 0,
+        body
+      };
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/forum/${encodeURIComponent(id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newThread)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        state.forumOwnedIds.push(id);
+        saveForumLocalIds(FORUM_OWNED_KEY, state.forumOwnedIds);
+        state.forumThreads.unshift({ ...newThread, replies: [] });
+        state.forumSelectedId = id;
+        $('modal-forum-new')?.classList.add('hidden');
+        renderForumList();
+        renderForumDetail();
+        toast('Topik baru berhasil diposting ke forum online!', 'ok');
+      } catch {
+        toast('Gagal memposting topik ke Firebase.', 'err');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+  }
+
   $('btn-insp-connect').onclick = () => {
     const pool = state.srvTab === 'history' ? state.history : state.servers;
     const srv = pool.find((s) => srvKey(s) === state.selectedKey);
@@ -2008,6 +2481,7 @@ function wireEvents() {
       $('modal-nickname').classList.add('hidden');
       updateSummary();
       populateSettingsForm();
+      renderForumView();
       toast(`Nickname aktif diubah ke "${state.config.nickname}".`, 'ok');
     } catch {
       toast('Gagal menyimpan nickname.', 'err');
@@ -2191,7 +2665,6 @@ function wireEvents() {
       audioVolume: Number($('set-audio-vol').value) / 100
     };
 
-    // Sinkronkan nickname baru ke slot aktif di characterSlots
     if (Array.isArray(state.config.characterSlots) && state.config.characterSlots.length) {
       const activeIdx = Math.max(0, state.config.characterSlots.findIndex((s) => s.active));
       patch.characterSlots = state.config.characterSlots.map((s, i) =>
@@ -2218,6 +2691,7 @@ function wireEvents() {
 
       updateSummary();
       renderHome();
+      renderForumView();
       toast('Pengaturan disimpan & disinkronkan!', 'ok');
     } catch {
       toast('Gagal menyimpan pengaturan.', 'err');
@@ -2314,9 +2788,13 @@ function wireEvents() {
 async function init() {
   wireEvents();
   unlockAudioOnFirstGesture();
+
+  state.forumLikedIds = loadForumLocalIds(FORUM_LIKED_KEY);
+  state.forumOwnedIds = loadForumLocalIds(FORUM_OWNED_KEY);
+
   try {
     const data = await window.fanAPI.getBootstrap();
-    state.version = data.version || data.appVersion || '1.0.0';
+    state.version = data.version || data.appVersion || '1.0.3';
     state.config = data.config || {};
     state.servers = data.servers || [];
     state.history = data.history || [];
@@ -2351,6 +2829,9 @@ async function init() {
     renderFilesView();
     populateSettingsForm();
     renderNewsView();
+    renderForumView();
+    fetchForumThreads({ silent: false }).catch(() => {});
+    startForumAutoRefresh(10000);
     loadNews(false).catch(() => {});
     startNewsAutoRefresh(60000);
 
