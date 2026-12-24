@@ -569,6 +569,21 @@ function isPublicHttpUrl(raw) {
   }
 }
 
+function persistServerImage(ip, port, imageUrl) {
+  if (!imageUrl) return;
+  const cfg = loadStore();
+  const key = srvKey({ ip, port });
+  let changed = false;
+  const updated = cfg.servers.map((s) => {
+    if (srvKey(s) === key && s.imageUrl !== imageUrl) {
+      changed = true;
+      return { ...s, imageUrl };
+    }
+    return s;
+  });
+  if (changed) saveStore({ servers: updated });
+}
+
 function extractAttr(tag, attrName) {
   const re = new RegExp('\\b' + attrName + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s"\'=<>]+))', 'i');
   const m = tag.match(re);
@@ -666,6 +681,7 @@ async function fetchServerImage(ip, port, explicitWeburl = '') {
       if (picked) {
         const result = { ok: true, ip, port, weburl: target, imageUrl: picked.url, source: picked.source };
         serverImageCache.set(key, { at: Date.now(), data: result });
+        persistServerImage(ip, port, picked.url);
         return result;
       }
       lastErr = 'Tidak ada og:image atau icon di weburl.';
@@ -1548,6 +1564,20 @@ ipcMain.handle('get-bootstrap', async () => {
 
   const version = app.getVersion();
   const serverImages = {};
+  // 1. Muat logo server yang sudah tersimpan permanen di config
+  for (const s of servers) {
+    if (s && s.imageUrl) {
+      const k = srvKey(s);
+      serverImages[k] = s.imageUrl;
+      if (!serverImageCache.has(k)) {
+        serverImageCache.set(k, {
+          at: Date.now(),
+          data: { ok: true, ip: s.ip, port: s.port, imageUrl: s.imageUrl },
+        });
+      }
+    }
+  }
+  // 2. Timpa dengan cache RAM jika ada yang lebih baru
   for (const [key, val] of serverImageCache.entries()) {
     if (val.data?.ok && val.data.imageUrl) serverImages[key] = val.data.imageUrl;
   }

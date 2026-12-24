@@ -2,50 +2,6 @@
 
 const DISCORD_URL = 'https://discord.gg/s5qq4ZYKEq';
 
-const DEFAULT_NEWS = [
-  {
-    id: 'news-welcome-server',
-    category: 'server',
-    title: 'Selamat Datang di Halaman Berita FanLauncher',
-    summary: 'Semua pengumuman server, jadwal maintenance, rilis mod terbaru di YouTube FanStudio, dan info event akan tampil di sini.',
-    date: '24 Des 2026',
-    image: '../../assets/wallpaper.png',
-    url: DISCORD_URL,
-    urlLabel: 'Join Discord',
-    featured: true
-  },
-  {
-    id: 'news-yt-showcase',
-    category: 'youtube',
-    title: 'Rilis Mod & Showcase YouTube FanStudio',
-    summary: 'Nantikan video preview mod keren GTA SA / SA-MP seperti crosshair custom, kill effect, recorder ringan, dan mod UI lainnya.',
-    date: '23 Des 2026',
-    image: '../../assets/youtube.png',
-    url: 'https://www.youtube.com/@CenturyofLifan',
-    urlLabel: 'Tonton Video'
-  },
-  {
-    id: 'news-launcher-v1',
-    category: 'launcher',
-    title: 'FanLauncher v1.0.0 Resmi Dirilis',
-    summary: 'Sudah mendukung direct inject samp.dll, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.',
-    date: '23 Des 2026',
-    image: '../../assets/github.png',
-    url: 'https://github.com/LifanXian/FanLauncher/releases',
-    urlLabel: 'Lihat Rilis'
-  },
-  {
-    id: 'news-event-placeholder',
-    category: 'event',
-    title: 'Info Event & Komunitas Mendatang',
-    summary: 'jangan ketinggalan event yang akan di adakan!!!!',
-    date: '15 January 2027',
-    image: '../../assets/event.png',
-    url: DISCORD_URL,
-    urlLabel: 'Info Lengkap'
-  }
-];
-
 const NEWS_CATEGORY_META = {
   server: { label: 'Server', icon: 'bi-hdd-network-fill', cls: 'cat-server' },
   youtube: { label: 'Mod & YouTube', icon: 'bi-youtube', cls: 'cat-youtube' },
@@ -66,10 +22,10 @@ const state = {
   config: {},
   servers: [],
   history: [],
-  news: [...DEFAULT_NEWS],
+  news: [],
   newsFilter: 'all',
-  newsSource: 'Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.',
-  newsUpdatedAt: '24 Des 2026',
+  newsSource: 'Memuat berita dari data/news.json...',
+  newsUpdatedAt: '-',
   liveMap: {}, // key "ip:port" -> query result
   lastQueryAt: {}, // key "ip:port" -> timestamp ms
   serverImages: {}, // key "ip:port" -> image URL from weburl
@@ -434,7 +390,7 @@ function renderHome() {
   }
 }
 
-// ==================== NEWS VIEW (BERITA & PENGUMUMAN) ====================
+// ==================== NEWS VIEW (BERITA & PENGUMUMAN DARI data/news.json) ====================
 function getNewsMeta(category) {
   return NEWS_CATEGORY_META[category] || NEWS_CATEGORY_META.server;
 }
@@ -448,26 +404,28 @@ async function loadNews(showToast = false) {
 
   try {
     if (window.fanAPI?.fetchNews) {
-      const res = await window.fanAPI.fetchNews();
-      if (res && res.ok && Array.isArray(res.items) && res.items.length > 0) {
+      const res = await window.fanAPI.fetchNews({ force: showToast });
+      if (res && res.ok && Array.isArray(res.items)) {
         state.news = res.items;
-        state.newsUpdatedAt = res.updatedAt || res.items[0].date || state.newsUpdatedAt;
-        state.newsSource = res.sourceLabel || 'Berita tersinkronisasi dari server online FanLauncher.';
+        state.newsUpdatedAt = res.updatedAt || res.items[0]?.date || '-';
+        state.newsSource = res.sourceLabel || 'Berita tersinkronisasi dari data/news.json.';
         if (showToast) toast(`Berhasil memuat ${res.items.length} berita terbaru.`, 'ok');
       } else {
-        state.news = [...DEFAULT_NEWS];
-        state.newsSource = 'Menampilkan berita lokal bawaan launcher (feed online belum tersedia).';
-        if (showToast) toast('Menampilkan berita bawaan launcher.', 'info');
+        state.news = [];
+        state.newsUpdatedAt = '-';
+        state.newsSource = (res && res.error) || 'Berita belum tersedia di data/news.json.';
+        if (showToast) toast('Feed berita belum tersedia.', 'info');
       }
     } else {
-      state.news = [...DEFAULT_NEWS];
-      state.newsSource = 'Menampilkan berita lokal bawaan launcher. Siap disambungkan ke feed berita online.';
-      if (showToast) toast('Daftar berita dimuat ulang.', 'info');
+      state.news = [];
+      state.newsUpdatedAt = '-';
+      state.newsSource = 'Handler berita belum tersedia di preload.js.';
     }
   } catch {
-    state.news = [...DEFAULT_NEWS];
-    state.newsSource = 'Gagal mengambil feed online, menampilkan berita lokal.';
-    if (showToast) toast('Gagal memuat feed berita online.', 'err');
+    state.news = [];
+    state.newsUpdatedAt = '-';
+    state.newsSource = 'Gagal memuat berita dari data/news.json.';
+    if (showToast) toast('Gagal memuat berita.', 'err');
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -2305,6 +2263,7 @@ async function init() {
     renderFilesView();
     populateSettingsForm();
     renderNewsView();
+    loadNews(false).catch(() => {});
 
     // Langsung nyalakan audio ambient otomatis saat launcher dibuka
     if (state.config.audioEnabled !== false) {

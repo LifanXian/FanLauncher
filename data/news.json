@@ -1,0 +1,46 @@
+{
+  "updatedAt": "24 Des 2026",
+  "items": [
+    {
+      "id": "news-welcome-server",
+      "category": "server",
+      "title": "Selamat Datang di Halaman Berita FanLauncher",
+      "summary": "Semua pengumuman server, jadwal maintenance, rilis mod terbaru di YouTube FanStudio, dan info event akan tampil di sini.",
+      "date": "24 Des 2026",
+      "image": "../../assets/wallpaper.png",
+      "url": "https://discord.gg/s5qq4ZYKEq",
+      "urlLabel": "Join Discord",
+      "featured": true
+    },
+    {
+      "id": "news-yt-showcase",
+      "category": "youtube",
+      "title": "Rilis Mod & Showcase YouTube FanStudio",
+      "summary": "Nantikan video preview mod keren GTA SA / SA-MP seperti crosshair custom, kill effect, recorder ringan, dan mod UI lainnya.",
+      "date": "23 Des 2026",
+      "image": "../../assets/youtube.png",
+      "url": "https://www.youtube.com/@CenturyofLifan",
+      "urlLabel": "Tonton Video"
+    },
+    {
+      "id": "news-launcher-v1",
+      "category": "launcher",
+      "title": "FanLauncher v1.0.0 Resmi Dirilis",
+      "summary": "Sudah mendukung direct inject samp.dll, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.",
+      "date": "23 Des 2026",
+      "image": "../../assets/github.png",
+      "url": "https://github.com/LifanXian/FanLauncher/releases",
+      "urlLabel": "Lihat Rilis"
+    },
+    {
+      "id": "news-event-placeholder",
+      "category": "event",
+      "title": "Info Event & Komunitas Mendatang",
+      "summary": "jangan ketinggalan event yang akan di adakan!!!!",
+      "date": "15 January 2027",
+      "image": "../../assets/event.png",
+      "url": "https://discord.gg/s5qq4ZYKEq",
+      "urlLabel": "Info Lengkap"
+    }
+  ]
+}
