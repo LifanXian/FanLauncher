@@ -6,7 +6,8 @@ const NEWS_CATEGORY_META = {
   server: { label: 'Server', icon: 'bi-hdd-network-fill', cls: 'cat-server' },
   youtube: { label: 'Mod & YouTube', icon: 'bi-youtube', cls: 'cat-youtube' },
   launcher: { label: 'Launcher', icon: 'bi-rocket-takeoff-fill', cls: 'cat-launcher' },
-  event: { label: 'Event', icon: 'bi-megaphone-fill', cls: 'cat-event' }
+  event: { label: 'Event', icon: 'bi-megaphone-fill', cls: 'cat-event' },
+  partner: { label: 'Partner', icon: 'bi-patch-check-fill', cls: 'cat-partner' }
 };
 
 const RP_TIPS = [
@@ -51,6 +52,9 @@ const state = {
   audioMutedByUser: false
 };
 
+let newsAutoTimer = null;
+let lastNewsSignature = '';
+
 const srvKey = (s) => `${String(s.ip).trim().toLowerCase()}:${Number(s.port)}`;
 const $ = (id) => document.getElementById(id);
 
@@ -70,6 +74,16 @@ function isSafeImageUrl(url) {
 function isSafeExternalUrl(url) {
   if (!url || typeof url !== 'string') return false;
   return /^https?:\/\//i.test(url.trim());
+}
+
+function isPartnerServer(srv) {
+  return Boolean(srv && (srv.partner || srv.partnerId));
+}
+
+function getPartnerBadgeHtml(srv, extraClass = '') {
+  if (!isPartnerServer(srv)) return '';
+  const label = String(srv.partnerBadge || 'PARTNER').trim() || 'PARTNER';
+  return `<span class="partner-badge ${extraClass}"><i class="bi bi-patch-check-fill me-1"></i>${escapeHtml(label)}</span>`;
 }
 
 function toast(msg, kind = 'info') {
@@ -124,6 +138,29 @@ function applyWallpaper(url) {
   document.querySelectorAll('.overlay-bg-img').forEach((el) => {
     el.style.backgroundImage = bg;
   });
+}
+
+// Mengganti background Hero Card Beranda saat server punya banner/foto (misal server partnership)
+function applyHeroBackground(srv) {
+  const heroCard = $('hero-name')?.closest('.hero-card, .hero-banner, .hero');
+  if (!heroCard) return;
+
+  const k = srv ? srvKey(srv) : '';
+  const banner = (srv && (srv.bannerUrl || srv.imageUrl)) || (k ? state.serverImages[k] : '') || '';
+  const safeBanner = isSafeImageUrl(banner) ? banner.trim() : '';
+
+  if (safeBanner) {
+    const escaped = safeBanner.replace(/"/g, '\\"');
+    heroCard.style.backgroundImage = `linear-gradient(120deg, rgba(11,14,20,0.88) 0%, rgba(11,14,20,0.58) 55%, rgba(11,14,20,0.82) 100%), url("${escaped}")`;
+    heroCard.style.backgroundSize = 'cover';
+    heroCard.style.backgroundPosition = 'center';
+    heroCard.classList.add('has-custom-banner');
+  } else {
+    heroCard.style.backgroundImage = '';
+    heroCard.style.backgroundSize = '';
+    heroCard.style.backgroundPosition = '';
+    heroCard.classList.remove('has-custom-banner');
+  }
 }
 
 // Menyelaraskan hasil scan folder GTA (format array asli maupun format object dari main.js)
@@ -224,7 +261,8 @@ function applyServerImage(anchorId, url) {
 function refreshVisibleServerImages() {
   const list = state.servers;
   const activeSrv = list.find((s) => srvKey(s) === state.selectedKey) || list[0];
-  applyServerImage('hero-name', activeSrv ? state.serverImages[srvKey(activeSrv)] : '');
+  applyServerImage('hero-name', activeSrv ? (state.serverImages[srvKey(activeSrv)] || activeSrv.imageUrl || activeSrv.bannerUrl) : '');
+  applyHeroBackground(activeSrv || null);
 
   if (state.pendingLaunch) {
     const pk = srvKey(state.pendingLaunch);
@@ -263,7 +301,10 @@ function switchTab(tabId) {
   document.querySelectorAll('.nav-link').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tabId}`));
   if (tabId === 'servers') renderServerTable();
-  if (tabId === 'news') renderNewsView();
+  if (tabId === 'news') {
+    renderNewsView();
+    loadNews(false, { silent: true, force: true }).catch(() => {});
+  }
   if (tabId === 'files') renderFilesView();
   if (tabId === 'settings') populateSettingsForm();
 }
@@ -302,9 +343,10 @@ function renderHome() {
     const k = srvKey(activeSrv);
     const q = state.liveMap[k];
     const name = (q && q.online && q.hostname) ? q.hostname : (activeSrv.hostname || `${activeSrv.ip}:${activeSrv.port}`);
-    $('hero-name').textContent = name;
+    $('hero-name').innerHTML = `${escapeHtml(name)} ${getPartnerBadgeHtml(activeSrv, 'partner-badge-hero')}`;
     $('hero-sub').textContent = `${activeSrv.ip}:${activeSrv.port}` + (q && q.online ? ` • ${q.gamemode} • ${q.language}` : (q ? ` • ${q.error || 'Offline'}` : ' • Belum di-query'));
-    applyServerImage('hero-name', state.serverImages[k] || '');
+    applyServerImage('hero-name', state.serverImages[k] || activeSrv.imageUrl || activeSrv.bannerUrl || '');
+    applyHeroBackground(activeSrv);
 
     const pingEl = $('hero-ping');
     pingEl.className = 'pill-stat';
@@ -315,6 +357,7 @@ function renderHome() {
       const ver = (q.rules && q.rules.version) ? `SA-MP ${q.rules.version}` : 'SA-MP 0.3.7';
       $('hero-version').innerHTML = `<i class="bi bi-controller me-1"></i>${escapeHtml(ver)}`;
       const tags = [];
+      if (isPartnerServer(activeSrv)) tags.push({ icon: 'bi-patch-check-fill', text: 'Official Partner' });
       if (q.rules && q.rules.mapname) tags.push({ icon: 'bi-geo-alt-fill', text: q.rules.mapname });
       if (q.rules && q.rules.weburl) tags.push({ icon: 'bi-globe2', text: q.rules.weburl });
       if (q.passworded) tags.push({ icon: 'bi-lock-fill', text: 'Terkunci' });
@@ -326,13 +369,16 @@ function renderHome() {
       pingEl.innerHTML = `<i class="dot"></i> ${q ? 'Offline' : '-- ms'}`;
       $('hero-players').innerHTML = '<i class="bi bi-people me-1"></i>-- / -- pemain';
       $('hero-version').innerHTML = '<i class="bi bi-controller me-1"></i>SA-MP 0.3.7';
-      $('hero-tags').innerHTML = '<span class="tag-chip"><i class="bi bi-map-fill me-1"></i>San Andreas</span>';
+      $('hero-tags').innerHTML = isPartnerServer(activeSrv)
+        ? '<span class="tag-chip"><i class="bi bi-patch-check-fill me-1"></i>Official Partner</span><span class="tag-chip"><i class="bi bi-map-fill me-1"></i>San Andreas</span>'
+        : '<span class="tag-chip"><i class="bi bi-map-fill me-1"></i>San Andreas</span>';
     }
     $('btn-hero-connect').disabled = false;
   } else {
     $('hero-name').textContent = 'Belum Ada Server Favorit';
     $('hero-sub').textContent = 'Tambahkan IP server atau import file SA-MP USERDATA.DAT';
     applyServerImage('hero-name', '');
+    applyHeroBackground(null);
     $('hero-ping').className = 'pill-stat';
     $('hero-ping').innerHTML = '<i class="dot"></i> -- ms';
     $('hero-players').innerHTML = '<i class="bi bi-people me-1"></i>-- / -- pemain';
@@ -348,11 +394,11 @@ function renderHome() {
     const k = srvKey(s);
     const q = state.liveMap[k];
     const btn = document.createElement('button');
-    btn.className = `quick-card ${k === state.selectedKey ? 'selected' : ''}`;
+    btn.className = `quick-card ${k === state.selectedKey ? 'selected' : ''}${isPartnerServer(s) ? ' is-partner' : ''}`;
     const displayName = (q && q.online && q.hostname) ? q.hostname : (s.hostname || s.ip);
     const rightMeta = q && q.online ? `${q.players}/${q.maxPlayers}` : (q ? 'Off' : '...');
     const leftMeta = q && q.online ? `${q.ping} ms` : `${s.ip}:${s.port}`;
-    btn.innerHTML = `<div class="qc-name">${escapeHtml(displayName)}</div><div class="qc-meta"><span>${escapeHtml(leftMeta)}</span><span>${escapeHtml(rightMeta)}</span></div>`;
+    btn.innerHTML = `<div class="qc-name">${escapeHtml(displayName)} ${getPartnerBadgeHtml(s, 'partner-badge-sm')}</div><div class="qc-meta"><span>${escapeHtml(leftMeta)}</span><span>${escapeHtml(rightMeta)}</span></div>`;
     btn.onclick = () => {
       state.selectedKey = k;
       renderHome();
@@ -395,44 +441,75 @@ function getNewsMeta(category) {
   return NEWS_CATEGORY_META[category] || NEWS_CATEGORY_META.server;
 }
 
-async function loadNews(showToast = false) {
+function getNewsSignature(items = []) {
+  return items
+    .map((n) => `${n.id}|${n.category}|${n.title}|${n.summary}|${n.date}|${n.image}|${n.url}|${n.featured}`)
+    .join(';;');
+}
+
+async function loadNews(showToast = false, opts = {}) {
+  const silent = Boolean(opts.silent);
   const btn = $('btn-news-refresh');
-  if (btn) {
+
+  if (!silent && btn) {
     btn.disabled = true;
     btn.innerHTML = '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Memuat...';
   }
 
   try {
     if (window.fanAPI?.fetchNews) {
-      const res = await window.fanAPI.fetchNews({ force: showToast });
+      const res = await window.fanAPI.fetchNews({ force: showToast || Boolean(opts.force) });
       if (res && res.ok && Array.isArray(res.items)) {
+        const nextSig = getNewsSignature(res.items);
+        const changed = nextSig !== lastNewsSignature;
+        const isFirstLoad = lastNewsSignature === '';
+
         state.news = res.items;
         state.newsUpdatedAt = res.updatedAt || res.items[0]?.date || '-';
         state.newsSource = res.sourceLabel || 'Berita tersinkronisasi dari data/news.json.';
+        lastNewsSignature = nextSig;
+
+        if (changed) {
+          renderNewsView();
+          if (!isFirstLoad && silent) {
+            toast('Ada pembaruan berita terbaru!', 'ok');
+          }
+        }
         if (showToast) toast(`Berhasil memuat ${res.items.length} berita terbaru.`, 'ok');
-      } else {
+      } else if (!silent) {
         state.news = [];
         state.newsUpdatedAt = '-';
         state.newsSource = (res && res.error) || 'Berita belum tersedia di data/news.json.';
+        renderNewsView();
         if (showToast) toast('Feed berita belum tersedia.', 'info');
       }
-    } else {
+    } else if (!silent) {
       state.news = [];
       state.newsUpdatedAt = '-';
       state.newsSource = 'Handler berita belum tersedia di preload.js.';
+      renderNewsView();
     }
   } catch {
-    state.news = [];
-    state.newsUpdatedAt = '-';
-    state.newsSource = 'Gagal memuat berita dari data/news.json.';
-    if (showToast) toast('Gagal memuat berita.', 'err');
+    if (!silent) {
+      state.news = [];
+      state.newsUpdatedAt = '-';
+      state.newsSource = 'Gagal memuat berita dari data/news.json.';
+      renderNewsView();
+      if (showToast) toast('Gagal memuat berita.', 'err');
+    }
   } finally {
-    if (btn) {
+    if (!silent && btn) {
       btn.disabled = false;
       btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang';
     }
-    renderNewsView();
   }
+}
+
+function startNewsAutoRefresh(intervalMs = 60000) {
+  if (newsAutoTimer) clearInterval(newsAutoTimer);
+  newsAutoTimer = setInterval(() => {
+    loadNews(false, { silent: true, force: true }).catch(() => {});
+  }, intervalMs);
 }
 
 function renderNewsView() {
@@ -505,8 +582,9 @@ function renderNewsView() {
     const meta = getNewsMeta(item.category);
     const hasImg = isSafeImageUrl(item.image);
     const hasLink = isSafeExternalUrl(item.url);
+    const isWide = item.category === 'server' || item.category === 'partner' || Boolean(item.featured);
     return `
-      <article class="news-card">
+      <article class="news-card${isWide ? ' news-card-wide' : ''}">
         <div class="news-card-media">
           ${hasImg
             ? `<img src="${escapeHtml(item.image.trim())}" alt="${escapeHtml(item.title)}" />`
@@ -571,6 +649,7 @@ function renderServerTable() {
     const q = state.liveMap[k];
     const tr = document.createElement('tr');
     if (k === state.selectedKey) tr.classList.add('selected');
+    if (isPartnerServer(s)) tr.classList.add('is-partner');
 
     const locked = (q && q.passworded) || !!s.password;
     const statusIcon = locked
@@ -592,7 +671,7 @@ function renderServerTable() {
 
     tr.innerHTML = `
       <td>${statusIcon}</td>
-      <td title="${escapeHtml(host)}">${escapeHtml(host)}</td>
+      <td title="${escapeHtml(host)}">${escapeHtml(host)} ${getPartnerBadgeHtml(s, 'partner-badge-sm')}</td>
       <td>${escapeHtml(players)}</td>
       <td class="${pingClass}">${escapeHtml(pingText)}</td>
       <td title="${escapeHtml(mode)}">${escapeHtml(mode)}</td>
@@ -692,7 +771,8 @@ function renderInspector(srv) {
   const q = state.liveMap[k];
   const isFav = state.servers.some((s) => srvKey(s) === k);
 
-  $('insp-name').textContent = (q && q.online && q.hostname) ? q.hostname : (srv.hostname || srv.ip);
+  const displayName = (q && q.online && q.hostname) ? q.hostname : (srv.hostname || srv.ip);
+  $('insp-name').innerHTML = `${escapeHtml(displayName)} ${getPartnerBadgeHtml(srv, 'partner-badge-sm')}`;
   $('insp-addr').textContent = `${srv.ip}:${srv.port}`;
 
   const delBtn = $('btn-insp-delete');
@@ -1661,6 +1741,13 @@ function wireEvents() {
     }
   });
 
+  // Auto-cek berita terbaru saat jendela FanLauncher kembali aktif
+  window.addEventListener('focus', () => {
+    if ($('view-news')?.classList.contains('active')) {
+      loadNews(false, { silent: true, force: true }).catch(() => {});
+    }
+  });
+
   // Keyboard shortcuts untuk modal & overlay
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -2264,6 +2351,7 @@ async function init() {
     populateSettingsForm();
     renderNewsView();
     loadNews(false).catch(() => {});
+    startNewsAutoRefresh(60000);
 
     // Langsung nyalakan audio ambient otomatis saat launcher dibuka
     if (state.config.audioEnabled !== false) {

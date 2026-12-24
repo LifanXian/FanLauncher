@@ -25,6 +25,21 @@ const NEWS_FEED_URL = 'https://raw.githubusercontent.com/LifanXian/FanLauncher/m
 const NEWS_CACHE_TTL_MS = 5 * 60 * 1000;
 const SPLASH_MIN_MS = 2600;
 
+// Daftar server partnership (ipSourceUrl HANYA dibaca oleh main process & tidak dikirim ke UI)
+const PARTNER_SERVERS = [
+  {
+    partnerId: 'tenrp',
+    partner: true,
+    partnerBadge: 'PARTNER',
+    hostname: 'TenRoleplay',
+    ipSourceUrl: 'https://tenrp.id/gamedata/ipserver.txt',
+    defaultPort: 7777,
+    // Isi dengan URL foto banner/server TenRP (bisa juga dikosongkan untuk fallback otomatis dari weburl)
+    bannerUrl: '',
+    imageUrl: '',
+  },
+];
+
 let mainWindow = null;
 let splashWindow = null;
 let mainWindowShown = false;
@@ -213,6 +228,112 @@ function setupAutoUpdater() {
   setTimeout(() => {
     autoUpdater.checkForUpdates().catch(() => {});
   }, 3000);
+}
+
+// ==================== PARTNER SERVERS (AUTO-IP DI MAIN PROCESS) ====================
+function parseIpPortText(rawText, defaultPort = 7777) {
+  const firstLine = String(rawText || '')
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find(Boolean);
+  if (!firstLine) return null;
+
+  const cleaned = firstLine.replace(/^samp:\/\//i, '').replace(/\/.*$/, '').trim();
+  const match = cleaned.match(/^([^:\s]+)(?::(\d+))?$/);
+  if (!match) return null;
+
+  const ip = match[1].trim();
+  const port = match[2] ? Number(match[2]) : defaultPort;
+  if (!ip || /[\s/\\]/.test(ip) || !Number.isInteger(port) || port < 1 || port > 65535) {
+    return null;
+  }
+  return { ip, port };
+}
+
+async function fetchTextWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'FanLauncher/1.0',
+        Accept: 'text/plain,*/*',
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function sanitizeServerForRenderer(server) {
+  if (!server || typeof server !== 'object') return server;
+  const { ipSourceUrl, ...safe } = server;
+  return safe;
+}
+
+async function syncPartnerServers(existingServers = []) {
+  let servers = Array.isArray(existingServers) ? existingServers.map((s) => ({ ...s })) : [];
+  let changed = false;
+
+  for (const p of PARTNER_SERVERS) {
+    if (!p.ipSourceUrl || !isPublicHttpUrl(p.ipSourceUrl)) continue;
+    let parsed = null;
+    try {
+      const txt = await fetchTextWithTimeout(p.ipSourceUrl, 4500);
+      parsed = parseIpPortText(txt, p.defaultPort || 7777);
+    } catch {}
+    if (!parsed) continue;
+
+    const nextKey = srvKey(parsed);
+    const prevPartnerIdx = servers.findIndex(
+      (s) => s.partnerId === p.partnerId || srvKey(s) === nextKey
+    );
+    const prev = prevPartnerIdx >= 0 ? servers[prevPartnerIdx] : null;
+
+    const mergedEntry = {
+      ...(prev || {}),
+      ip: parsed.ip,
+      port: parsed.port,
+      hostname: prev?.hostname || p.hostname || `${parsed.ip}:${parsed.port}`,
+      partner: true,
+      partnerId: p.partnerId,
+      partnerBadge: p.partnerBadge || 'PARTNER',
+      bannerUrl: p.bannerUrl || prev?.bannerUrl || '',
+      imageUrl: p.imageUrl || prev?.imageUrl || '',
+      password: prev?.password || '',
+      rcon: prev?.rcon || '',
+    };
+
+    // Hapus entri lama dengan partnerId sama kalau IP/port berubah (hindari duplikat)
+    const filtered = servers.filter(
+      (s) => !(s.partnerId === p.partnerId && srvKey(s) !== nextKey)
+    );
+    if (filtered.length !== servers.length) {
+      servers = filtered;
+      changed = true;
+    }
+
+    const idx = servers.findIndex((s) => srvKey(s) === nextKey);
+    if (idx >= 0) {
+      const before = JSON.stringify(servers[idx]);
+      servers[idx] = mergedEntry;
+      if (JSON.stringify(mergedEntry) !== before) changed = true;
+    } else {
+      // Taruh server partnership di paling atas daftar server
+      servers.unshift(mergedEntry);
+      changed = true;
+    }
+  }
+
+  return {
+    servers: servers.map(sanitizeServerForRenderer),
+    changed,
+  };
 }
 
 // ==================== SA-MP USERDATA.DAT BINARY ====================
@@ -447,7 +568,7 @@ function parseValidPort(rawPort) {
   return Number.isInteger(n) && n >= 1 && n <= 65535 ? n : NaN;
 }
 
-// ==================== NEWS FEED (GitHub JSON + Fallback Lokal) ====================
+// ==================== NEWS FEED (Mode Dev Lokal + GitHub JSON) ====================
 function normalizeNewsPayload(raw) {
   const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : []);
   const allowedCats = new Set(['server', 'youtube', 'launcher', 'event']);
@@ -495,6 +616,31 @@ async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
 
 async function fetchNewsFeed(options = {}) {
   const force = Boolean(options && options.force);
+
+  // Saat mode dev (npm start), utamakan data/news.json lokal supaya gampang dites
+  if (!app.isPackaged && fs.existsSync(LOCAL_NEWS_PATH)) {
+    try {
+      const rawLocal = JSON.parse(fs.readFileSync(LOCAL_NEWS_PATH, 'utf8'));
+      const parsedLocal = normalizeNewsPayload(rawLocal);
+      if (parsedLocal.items.length > 0) {
+        return {
+          ok: true,
+          source: 'local',
+          sourceLabel: 'Mode Dev: menampilkan berita dari data/news.json lokal.',
+          updatedAt: parsedLocal.updatedAt,
+          items: parsedLocal.items,
+        };
+      }
+    } catch (err) {
+      return {
+        ok: false,
+        source: 'local',
+        items: [],
+        error: `Format data/news.json error: ${err.message}`,
+      };
+    }
+  }
+
   if (!force && newsCache.data && Date.now() - newsCache.at < NEWS_CACHE_TTL_MS) {
     return newsCache.data;
   }
@@ -1562,17 +1708,27 @@ ipcMain.handle('get-bootstrap', async () => {
     }
   } catch {}
 
+  // Sinkronisasi diam-diam IP terbaru server partnership (tanpa membocorkan link ipserver.txt)
+  try {
+    const partnerSync = await syncPartnerServers(servers);
+    servers = partnerSync.servers;
+    if (partnerSync.changed) {
+      config = saveStore({ servers });
+    }
+  } catch {}
+
   const version = app.getVersion();
   const serverImages = {};
-  // 1. Muat logo server yang sudah tersimpan permanen di config
+  // 1. Muat logo / banner server yang sudah tersimpan permanen di config
   for (const s of servers) {
-    if (s && s.imageUrl) {
+    const img = s && (s.imageUrl || s.bannerUrl);
+    if (img) {
       const k = srvKey(s);
-      serverImages[k] = s.imageUrl;
+      serverImages[k] = img;
       if (!serverImageCache.has(k)) {
         serverImageCache.set(k, {
           at: Date.now(),
-          data: { ok: true, ip: s.ip, port: s.port, imageUrl: s.imageUrl },
+          data: { ok: true, ip: s.ip, port: s.port, imageUrl: img },
         });
       }
     }

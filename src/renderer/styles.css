@@ -2136,6 +2136,107 @@ code {
   .quick-nav-stack { flex-wrap: wrap; }
 }
 
+/* ==================== WIDE NEWS CARD (KATEGORI SERVER / FEATURED) ==================== */
+.news-card.news-card-wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  align-items: stretch;
+  border-color: rgba(240, 15, 90, 0.28);
+  background: linear-gradient(135deg, rgba(240, 15, 90, 0.08), var(--bg-glass));
+}
+
+.news-card.news-card-wide:hover {
+  border-color: rgba(240, 15, 90, 0.45);
+}
+
+.news-card.news-card-wide .news-card-media {
+  height: 100%;
+  min-height: 190px;
+  border-bottom: none;
+  border-right: 1px solid var(--border);
+}
+
+.news-card.news-card-wide .news-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.news-card.news-card-wide .news-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 22px;
+  gap: 8px;
+}
+
+.news-card.news-card-wide .news-card-title {
+  font-size: 16.5px;
+}
+
+.news-card.news-card-wide .news-card-text {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1080px) {
+  .news-card.news-card-wide {
+    grid-template-columns: 1fr;
+  }
+
+  .news-card.news-card-wide .news-card-media {
+    min-height: 160px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Badge & Highlight Server Partnership */
+.partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  color: #fde68a;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(240, 15, 90, 0.25));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.partner-badge-hero {
+  margin-left: 8px;
+  font-size: 0.72rem;
+  padding: 3px 9px;
+}
+
+.partner-badge-sm {
+  margin-left: 6px;
+  font-size: 0.6rem;
+  padding: 1px 6px;
+}
+
+.quick-card.is-partner {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+#srv-tbody tr.is-partner td:nth-child(2) {
+  color: #fef3c7;
+  font-weight: 600;
+}
+
+.news-badge.cat-partner {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
 @media (max-height: 680px) {
   .fivem-feed { overflow-y: auto; }
   .update-feed-list { min-height: 190px; flex: 0 0 auto; }
