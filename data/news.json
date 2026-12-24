@@ -41,6 +41,17 @@
       "image": "../../assets/event.png",
       "url": "https://discord.gg/s5qq4ZYKEq",
       "urlLabel": "Info Lengkap"
+    },
+    {
+      "id": "news-partnership-server",
+      "category": "server",
+      "title": "Selamat Datang di Halaman Berita TenRoleplay",
+      "summary": "kalian akan menemukan pengalaman yang menarik dari server ini, tidak hanya beroleplay saja, melainkan kamu bisa bermain battleground bersama yang lainnya, jika kalian suka buruan join sekarang!!!",
+      "date": "24 Des 2026",
+      "image": "../../assets/ten.png",
+      "url": "https://discord.gg/MR6n6xm34c",
+      "urlLabel": "Join Discord",
+      "featured": true
     }
   ]
 }
