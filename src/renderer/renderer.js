@@ -4,6 +4,7 @@ const DISCORD_URL = 'https://discord.gg/s5qq4ZYKEq';
 
 const NEWS_CATEGORY_META = {
   server: { label: 'Server', icon: 'bi-hdd-network-fill', cls: 'cat-server' },
+  browser: { label: 'Browser', icon: 'bi-compass-fill', cls: 'cat-browser' },
   youtube: { label: 'Mod & YouTube', icon: 'bi-youtube', cls: 'cat-youtube' },
   launcher: { label: 'Launcher', icon: 'bi-rocket-takeoff-fill', cls: 'cat-launcher' },
   event: { label: 'Event', icon: 'bi-megaphone-fill', cls: 'cat-event' },
@@ -582,7 +583,7 @@ function renderNewsView() {
     const meta = getNewsMeta(item.category);
     const hasImg = isSafeImageUrl(item.image);
     const hasLink = isSafeExternalUrl(item.url);
-    const isWide = item.category === 'server' || item.category === 'partner' || Boolean(item.featured);
+    const isWide = item.category !== 'browser' && (item.category === 'server' || item.category === 'partner' || Boolean(item.featured));
     return `
       <article class="news-card${isWide ? ' news-card-wide' : ''}">
         <div class="news-card-media">

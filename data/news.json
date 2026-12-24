@@ -25,9 +25,9 @@
     {
       "id": "news-launcher-v1",
       "category": "launcher",
-      "title": "FanLauncher v1.0.0 Resmi Dirilis",
-      "summary": "Sudah mendukung direct inject samp.dll, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.",
-      "date": "23 Des 2026",
+      "title": "FanLauncher v1.0.2 Tersedia",
+      "summary": "Sudah mendukung direct inject samp.dll, integrasi partner Ten Roleplay, sinkronisasi USERDATA.DAT, auto-update GitHub Releases, dan musik ambient otomatis.",
+      "date": "24 Des 2026",
       "image": "../../assets/github.png",
       "url": "https://github.com/LifanXian/FanLauncher/releases",
       "urlLabel": "Lihat Rilis"
@@ -36,8 +36,8 @@
       "id": "news-event-placeholder",
       "category": "event",
       "title": "Info Event & Komunitas Mendatang",
-      "summary": "jangan ketinggalan event yang akan di adakan!!!!",
-      "date": "15 January 2027",
+      "summary": "Jangan ketinggalan event komunitas seru yang akan segera diadakan di Discord FanStudio!",
+      "date": "15 Januari 2027",
       "image": "../../assets/event.png",
       "url": "https://discord.gg/s5qq4ZYKEq",
       "urlLabel": "Info Lengkap"
@@ -45,13 +45,32 @@
     {
       "id": "news-partnership-server",
       "category": "server",
-      "title": "Selamat Datang di Halaman Berita TenRoleplay",
-      "summary": "kalian akan menemukan pengalaman yang menarik dari server ini, tidak hanya beroleplay saja, melainkan kamu bisa bermain battleground bersama yang lainnya, jika kalian suka buruan join sekarang!!!",
+      "title": "Resmi Partnership: Ten Roleplay",
+      "summary": "Kalian akan menemukan pengalaman menarik di server ini—bukan hanya roleplay, melainkan juga mode battleground seru bersama pemain lain. Yuk langsung join sekarang!",
       "date": "24 Des 2026",
       "image": "../../assets/ten.png",
       "url": "https://discord.gg/MR6n6xm34c",
-      "urlLabel": "Join Discord",
-      "featured": true
+      "urlLabel": "Join Discord"
+    },
+    {
+      "id": "news-browser-gangster",
+      "category": "browser",
+      "title": "Info Game: Faksi Gangster & Street RP",
+      "summary": "Jelajahi kehidupan jalanan, bangun solidaritas hood, dan ikuti dinamika wilayah antar kelompok di dalam kota.",
+      "date": "24 Des 2026",
+      "image": "../../assets/gangster.png",
+      "url": "https://discord.gg/MR6n6xm34c",
+      "urlLabel": "Lihat Detail"
+    },
+    {
+      "id": "news-browser-police",
+      "category": "browser",
+      "title": "Info Game: Kepolisian & Sistem Keamanan Kota",
+      "summary": "Patroli rutin, pengejaran tersangka, hingga koordinasi tim taktis untuk menjaga ketertiban di seluruh sudut San Andreas.",
+      "date": "24 Des 2026",
+      "image": "../../assets/police.png",
+      "url": "https://discord.gg/MR6n6xm34c",
+      "urlLabel": "Lihat Detail"
     }
   ]
 }

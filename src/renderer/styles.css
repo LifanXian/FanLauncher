@@ -757,7 +757,7 @@ h1, h2, h3, h4, p {
   gap: 8px;
   height: 100%;
   min-height: 0;
-  overflow: hidden;
+  overflow: hidden !important;
 }
 
 .feed-header {
@@ -774,6 +774,16 @@ h1, h2, h3, h4, p {
 
 .feed-header-between {
   justify-content: space-between;
+}
+
+.feed-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
 }
 
 .update-pill-live {
@@ -919,7 +929,7 @@ h1, h2, h3, h4, p {
   word-break: break-word;
 }
 
-/* Kartu Discord di sidebar (merapikan border 4 sisi & padding inline HTML) */
+/* Kartu Discord di sidebar */
 .fivem-feed .feed-item:has(#btn-feed-discord) {
   padding: 9px 11px;
   border: 1px solid rgba(88, 101, 242, 0.38) !important;
@@ -1403,7 +1413,8 @@ select.text-input option {
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: 320px 1fr;
+  min-height: 190px;
   gap: 0;
   border-color: rgba(240, 15, 90, 0.40);
   background: linear-gradient(135deg, rgba(240, 15, 90, 0.14), rgba(14, 17, 22, 0.90));
@@ -1412,6 +1423,8 @@ select.text-input option {
 
 .news-featured-media {
   position: relative;
+  width: 100%;
+  height: 100%;
   min-height: 190px;
   background: #101319;
   overflow: hidden;
@@ -1425,7 +1438,7 @@ select.text-input option {
 }
 
 .news-featured-body {
-  padding: 18px 20px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1446,10 +1459,13 @@ select.text-input option {
   color: rgba(226, 232, 240, 0.84);
 }
 
-.news-grid {
+/* Grid utama 3 kolom */
+.news-grid,
+#news-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 
 .news-card {
@@ -1460,6 +1476,7 @@ select.text-input option {
   backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  min-width: 0;
   transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
 
@@ -1471,10 +1488,11 @@ select.text-input option {
 
 .news-card-media {
   position: relative;
-  height: 138px;
+  height: 150px;
   background: rgba(11, 13, 18, 0.92);
   overflow: hidden;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .news-card-media img {
@@ -1500,6 +1518,7 @@ select.text-input option {
   flex-direction: column;
   gap: 7px;
   flex: 1;
+  min-width: 0;
 }
 
 .news-card-meta {
@@ -1528,6 +1547,12 @@ select.text-input option {
   border: 1px solid rgba(34, 197, 94, 0.34);
 }
 
+.news-badge.cat-browser {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
 .news-badge.cat-youtube {
   color: #fca5a5;
   background: rgba(239, 68, 68, 0.18);
@@ -1544,6 +1569,12 @@ select.text-input option {
   color: #fcd34d;
   background: rgba(245, 158, 11, 0.16);
   border: 1px solid rgba(245, 158, 11, 0.34);
+}
+
+.news-badge.cat-partner {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.4);
 }
 
 .news-date {
@@ -1570,7 +1601,55 @@ select.text-input option {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* ==================== WIDE NEWS CARD (KATEGORI SERVER / PARTNER) ==================== */
+#news-grid .news-card.news-card-wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  align-items: stretch;
+  border-color: rgba(240, 15, 90, 0.28);
+  background: linear-gradient(135deg, rgba(240, 15, 90, 0.08), var(--bg-glass));
+}
+
+#news-grid .news-card.news-card-wide:hover {
+  border-color: rgba(240, 15, 90, 0.45);
+}
+
+#news-grid .news-card.news-card-wide .news-card-media {
+  width: 100%;
+  height: 100%;
+  min-height: 185px;
+  border-bottom: none;
+  border-right: 1px solid var(--border);
+}
+
+#news-grid .news-card.news-card-wide .news-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#news-grid .news-card.news-card-wide .news-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 22px;
+  gap: 8px;
+  min-width: 0;
+}
+
+#news-grid .news-card.news-card-wide .news-card-title {
+  font-size: 16.5px;
+}
+
+#news-grid .news-card.news-card-wide .news-card-text {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .news-sidebar {
@@ -2114,86 +2193,7 @@ select.text-input option {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== UTILITIES & RESPONSIVE ==================== */
-.hidden { display: none !important; }
-
-code {
-  font-family: Consolas, monospace;
-  font-size: 0.88em;
-  color: #fecdd3;
-  background: rgba(255, 255, 255, 0.09);
-  padding: 1px 5px;
-  border-radius: 4px;
-}
-
-@media (max-width: 1080px) {
-  .fivem-grid { grid-template-columns: minmax(0, 1fr) 288px; }
-  .server-split { grid-template-columns: minmax(0, 1fr) 270px; }
-  .news-layout { grid-template-columns: minmax(0, 1fr) 250px; }
-  .news-featured { grid-template-columns: 1fr; }
-  .files-grid, .settings-grid { grid-template-columns: 1fr; }
-  .home-bottom-grid { grid-template-columns: 1fr; }
-  .quick-nav-stack { flex-wrap: wrap; }
-}
-
-/* ==================== WIDE NEWS CARD (KATEGORI SERVER / FEATURED) ==================== */
-.news-card.news-card-wide {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  align-items: stretch;
-  border-color: rgba(240, 15, 90, 0.28);
-  background: linear-gradient(135deg, rgba(240, 15, 90, 0.08), var(--bg-glass));
-}
-
-.news-card.news-card-wide:hover {
-  border-color: rgba(240, 15, 90, 0.45);
-}
-
-.news-card.news-card-wide .news-card-media {
-  height: 100%;
-  min-height: 190px;
-  border-bottom: none;
-  border-right: 1px solid var(--border);
-}
-
-.news-card.news-card-wide .news-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.news-card.news-card-wide .news-card-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 18px 22px;
-  gap: 8px;
-}
-
-.news-card.news-card-wide .news-card-title {
-  font-size: 16.5px;
-}
-
-.news-card.news-card-wide .news-card-text {
-  flex: 0 0 auto;
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-
-@media (max-width: 1080px) {
-  .news-card.news-card-wide {
-    grid-template-columns: 1fr;
-  }
-
-  .news-card.news-card-wide .news-card-media {
-    min-height: 160px;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-/* Badge & Highlight Server Partnership */
+/* ==================== PARTNER BADGES & HIGHLIGHTS ==================== */
 .partner-badge {
   display: inline-flex;
   align-items: center;
@@ -2231,10 +2231,49 @@ code {
   font-weight: 600;
 }
 
-.news-badge.cat-partner {
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(251, 191, 36, 0.4);
+/* ==================== UTILITIES & RESPONSIVE ==================== */
+.hidden { display: none !important; }
+
+code {
+  font-family: Consolas, monospace;
+  font-size: 0.88em;
+  color: #fecdd3;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+@media (max-width: 1120px) {
+  .news-grid,
+  #news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  .fivem-grid { grid-template-columns: minmax(0, 1fr) 288px; }
+  .server-split { grid-template-columns: minmax(0, 1fr) 270px; }
+  .news-layout { grid-template-columns: minmax(0, 1fr) 250px; }
+  .news-featured,
+  #news-grid .news-card.news-card-wide {
+    grid-template-columns: 1fr;
+  }
+  .news-featured-media,
+  #news-grid .news-card.news-card-wide .news-card-media {
+    min-height: 160px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .files-grid, .settings-grid { grid-template-columns: 1fr; }
+  .home-bottom-grid { grid-template-columns: 1fr; }
+  .quick-nav-stack { flex-wrap: wrap; }
+}
+
+@media (max-width: 720px) {
+  .news-grid,
+  #news-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-height: 680px) {

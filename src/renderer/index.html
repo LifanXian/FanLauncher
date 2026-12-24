@@ -185,7 +185,7 @@
             </div>
           </div>
 
-          <!-- Right Update Feed & Status Sidebar -->
+          <!-- Right Update Feed & Status Sidebar (Header diam, isi bawah bisa di-scroll) -->
           <aside class="fivem-feed">
             <div class="feed-header feed-header-between">
               <div class="d-flex align-items-center gap-2">
@@ -197,83 +197,85 @@
               </button>
             </div>
 
-            <!-- Changelog / Pemberitahuan Update Launcher -->
-            <div id="feed-updates-list" class="update-feed-list">
-              <article class="update-card is-latest">
-                <div class="update-card-top">
-                  <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.2</span>
-                  <span class="update-date">23 Des 2026</span>
-                </div>
-                <div class="update-title">Direct Inject samp.dll &amp; Auto-Return</div>
-                <p>Masuk server langsung dari folder GTA tanpa jendela <code>samp.exe</code> (otomatis fallback bila belum tersedia). Overlay loading langsung kembali ke Beranda saat game berjalan.</p>
-              </article>
-
-              <article class="update-card">
-                <div class="update-card-top">
-                  <span class="update-badge badge-ui"><i class="bi bi-palette-fill me-1"></i>UI &amp; IKON</span>
-                  <span class="update-date">23 Des 2026</span>
-                </div>
-                <div class="update-title">Splash Screen, Bootstrap Icons &amp; Foto Server</div>
-                <p>Animasi startup saat membuka launcher, ikon modern di seluruh menu, dan pengambilan foto server otomatis lewat <code>weburl</code>.</p>
-              </article>
-
-              <article class="update-card">
-                <div class="update-card-top">
-                  <span class="update-badge badge-audio"><i class="bi bi-music-note-beamed me-1"></i>AUDIO</span>
-                  <span class="update-date">23 Des 2026</span>
-                </div>
-                <div class="update-title">Musik Ambient Otomatis</div>
-                <p>Musik latar langsung aktif saat launcher dibuka, otomatis berhenti ketika masuk GTA, dan menyala lagi saat keluar game.</p>
-              </article>
-            </div>
-
-            <!-- Komunitas Discord FanStudio -->
-            <div class="feed-item feed-compact" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.12);">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <div style="min-width:0;">
-                  <div class="feed-meta" style="color:#c7d2fe;">
-                    <i class="bi bi-discord me-1" style="color:#818cf8;"></i>Discord FanStudio
+            <div class="feed-scroll-body">
+              <!-- Changelog / Pemberitahuan Update Launcher -->
+              <div id="feed-updates-list" class="update-feed-list">
+                <article class="update-card is-latest">
+                  <div class="update-card-top">
+                    <span class="update-badge badge-new"><i class="bi bi-patch-check-fill me-1"></i>PARTNER</span>
+                    <span class="update-date">24 Des 2026</span>
                   </div>
-                  <p style="margin:2px 0 0;font-size:0.74rem;color:rgba(226,232,240,0.85);">discord.gg/s5qq4ZYKEq</p>
+                  <div class="update-title">Resmi Partnership dengan Ten Roleplay!</div>
+                  <p>Server <strong>Ten Roleplay</strong> kini terintegrasi langsung di posisi teratas dengan badge <code>PARTNER</code>, banner otomatis, dan sinkronisasi IP terbaru di latar belakang tanpa perlu input manual.</p>
+                </article>
+
+                <article class="update-card">
+                  <div class="update-card-top">
+                    <span class="update-badge badge-ui"><i class="bi bi-stars me-1"></i>v1.0.2</span>
+                    <span class="update-date">24 Des 2026</span>
+                  </div>
+                  <div class="update-title">Pengalaman Launcher Makin Nyaman</div>
+                  <p>Navigasi lebih ringan, koneksi ke server lewat <code>samp.dll</code> terasa lebih mulus, dan launcher otomatis kembali ke Beranda begitu game berjalan.</p>
+                </article>
+
+                <article class="update-card">
+                  <div class="update-card-top">
+                    <span class="update-badge badge-audio"><i class="bi bi-newspaper me-1"></i>BERITA</span>
+                    <span class="update-date">24 Des 2026</span>
+                  </div>
+                  <div class="update-title">Tab Berita &amp; Kategori Browser Baru</div>
+                  <p>Kini tersedia filter <strong>Browser</strong> dengan tampilan grid rapi untuk melihat info fitur dalam game, rilis mod terbaru, pengumuman server, dan event komunitas secara langsung.</p>
+                </article>
+              </div>
+
+              <!-- Komunitas Discord FanStudio -->
+              <div class="feed-item feed-compact" style="border-color:rgba(88,101,242,0.45);background:rgba(88,101,242,0.12);">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="min-width:0;">
+                    <div class="feed-meta" style="color:#c7d2fe;">
+                      <i class="bi bi-discord me-1" style="color:#818cf8;"></i>Discord FanStudio
+                    </div>
+                    <p style="margin:2px 0 0;font-size:0.74rem;color:rgba(226,232,240,0.85);">discord.gg/s5qq4ZYKEq</p>
+                  </div>
+                  <button
+                    id="btn-feed-discord"
+                    class="mini-btn"
+                    data-external-url="https://discord.gg/s5qq4ZYKEq"
+                    style="background:#5865F2;border-color:#5865F2;color:#fff;white-space:nowrap;flex-shrink:0;"
+                  >
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Join
+                  </button>
                 </div>
-                <button
-                  id="btn-feed-discord"
-                  class="mini-btn"
-                  data-external-url="https://discord.gg/s5qq4ZYKEq"
-                  style="background:#5865F2;border-color:#5865F2;color:#fff;white-space:nowrap;flex-shrink:0;"
-                >
-                  <i class="bi bi-box-arrow-up-right me-1"></i>Join
+              </div>
+
+              <!-- Compact System Status (Tetap terhubung ke handler USERDATA & Registry) -->
+              <div class="feed-section-divider">
+                <i class="bi bi-activity me-1"></i>Status Sistem
+              </div>
+
+              <div class="feed-item feed-compact">
+                <div class="feed-meta"><i class="bi bi-star-fill text-warning me-1"></i>Sinkronisasi Favorit</div>
+                <p id="feed-userdata-status">Memeriksa file USERDATA.DAT...</p>
+                <div class="feed-btns">
+                  <button class="mini-btn" id="btn-import-userdata">
+                    <i class="bi bi-download me-1"></i>Import
+                  </button>
+                  <button class="mini-btn ghost" id="btn-export-userdata">
+                    <i class="bi bi-upload me-1"></i>Simpan ke SA-MP
+                  </button>
+                </div>
+              </div>
+
+              <div class="feed-item feed-compact">
+                <div class="feed-meta"><i class="bi bi-windows text-info me-1"></i>Registry SA-MP</div>
+                <p id="feed-registry-status">Memeriksa instalasi GTA San Andreas...</p>
+                <button class="mini-btn ghost" id="btn-detect-registry">
+                  <i class="bi bi-radar me-1"></i>Deteksi Ulang
                 </button>
               </div>
-            </div>
 
-            <!-- Compact System Status (Tetap terhubung ke handler USERDATA & Registry) -->
-            <div class="feed-section-divider">
-              <i class="bi bi-activity me-1"></i>Status Sistem
+              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.2</div>
             </div>
-
-            <div class="feed-item feed-compact">
-              <div class="feed-meta"><i class="bi bi-star-fill text-warning me-1"></i>Sinkronisasi Favorit</div>
-              <p id="feed-userdata-status">Memeriksa file USERDATA.DAT...</p>
-              <div class="feed-btns">
-                <button class="mini-btn" id="btn-import-userdata">
-                  <i class="bi bi-download me-1"></i>Import
-                </button>
-                <button class="mini-btn ghost" id="btn-export-userdata">
-                  <i class="bi bi-upload me-1"></i>Simpan ke SA-MP
-                </button>
-              </div>
-            </div>
-
-            <div class="feed-item feed-compact">
-              <div class="feed-meta"><i class="bi bi-windows text-info me-1"></i>Registry SA-MP</div>
-              <p id="feed-registry-status">Memeriksa instalasi GTA San Andreas...</p>
-              <button class="mini-btn ghost" id="btn-detect-registry">
-                <i class="bi bi-radar me-1"></i>Deteksi Ulang
-              </button>
-            </div>
-
-            <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.0</div>
           </aside>
         </div>
       </section>
@@ -406,6 +408,9 @@
             </button>
             <button class="seg-btn" data-news-filter="server">
               <i class="bi bi-hdd-network-fill me-1"></i>Server
+            </button>
+            <button class="seg-btn" data-news-filter="browser">
+              <i class="bi bi-compass-fill me-1"></i>Browser
             </button>
             <button class="seg-btn" data-news-filter="youtube">
               <i class="bi bi-youtube me-1"></i>Mod &amp; YouTube
@@ -654,7 +659,7 @@
               <img src="../../assets/logo-full.png" alt="FanStudio" class="about-logo" />
               <div>
                 <strong>FanLauncher</strong>
-                <div class="muted-sm">Versi 1.0.0 • Dibuat oleh FanStudio</div>
+                <div class="muted-sm">Versi 1.0.2 • Dibuat oleh FanStudio</div>
                 <div class="muted-sm">Mendukung SA-MP 0.3.7 &amp; open.mp di Windows 10/11 (64-bit).</div>
               </div>
             </div>
