@@ -5,6 +5,14 @@
     "hostname": "[VOICE] Ten Roleplay | update everyday",
     "password": "",
     "isFavorite": true,
-    "notes": "Server contoh dari daftar favorit SA-MP Anda. Daftar server lengkap otomatis diimpor dari USERDATA.DAT saat launcher dibuka di PC."
+    "notes": "Official Partner FanLauncher."
+  },
+  {
+    "ip": "31.58.143.154",
+    "port": 7010,
+    "hostname": "TeraCity RolePlay",
+    "password": "",
+    "isFavorite": true,
+    "notes": "Official Partner FanLauncher."
   }
 ]

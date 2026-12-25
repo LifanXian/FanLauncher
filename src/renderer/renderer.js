@@ -73,9 +73,56 @@ const state = {
 let newsAutoTimer = null;
 let forumAutoTimer = null;
 let lastNewsSignature = '';
+let lastForumSignature = '';
 
 const srvKey = (s) => `${String(s.ip).trim().toLowerCase()}:${Number(s.port)}`;
 const $ = (id) => document.getElementById(id);
+
+const PARTNER_SERVERS = [
+  {
+    ip: '82.25.36.26',
+    port: 7774,
+    hostname: '[VOICE] Ten Roleplay | update everyday',
+    partner: true,
+    partnerId: 'tenrp',
+    partnerBadge: 'PARTNER',
+    partnerOrder: 1
+  },
+  {
+    ip: '31.58.143.154',
+    port: 7010,
+    hostname: 'TeraCity RolePlay',
+    partner: true,
+    partnerId: 'teracity',
+    partnerBadge: 'PARTNER',
+    partnerOrder: 2
+  }
+];
+
+function applyPartnerServers(list) {
+  const arr = Array.isArray(list) ? [...list] : [];
+
+  PARTNER_SERVERS.forEach((p) => {
+    const pk = srvKey(p);
+    const existing = arr.find((s) => srvKey(s) === pk);
+    if (existing) {
+      existing.partner = true;
+      existing.partnerId = existing.partnerId || p.partnerId;
+      existing.partnerBadge = existing.partnerBadge || p.partnerBadge;
+      existing.partnerOrder = p.partnerOrder;
+    } else {
+      arr.push({ ...p, password: '', isFavorite: true });
+    }
+  });
+
+  arr.sort((a, b) => {
+    const oa = a.partnerOrder ?? (isPartnerServer(a) ? 50 : 999);
+    const ob = b.partnerOrder ?? (isPartnerServer(b) ? 50 : 999);
+    return oa - ob;
+  });
+
+  return arr;
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -681,6 +728,15 @@ function normalizeForumMap(rawData) {
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
+function getForumSignature(threads = []) {
+  return threads
+    .map((t) => {
+      const rSig = (t.replies || []).map((r) => `${r.createdAt || ''}:${r.author || ''}:${r.text || ''}`).join(',');
+      return `${t.id}|${t.likes}|${t.title}|${t.body}|${rSig}`;
+    })
+    .join(';;');
+}
+
 async function fetchForumThreads({ silent = false, showToast = false } = {}) {
   const btn = $('btn-forum-refresh');
   if (!silent) {
@@ -698,8 +754,13 @@ async function fetchForumThreads({ silent = false, showToast = false } = {}) {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    state.forumThreads = normalizeForumMap(data);
+    const nextThreads = normalizeForumMap(data);
+    const nextSig = getForumSignature(nextThreads);
+    const changed = nextSig !== lastForumSignature;
+
+    state.forumThreads = nextThreads;
     state.forumError = '';
+    lastForumSignature = nextSig;
 
     if (state.forumSelectedId && !state.forumThreads.some((t) => t.id === state.forumSelectedId)) {
       state.forumSelectedId = state.forumThreads[0]?.id || null;
@@ -707,11 +768,27 @@ async function fetchForumThreads({ silent = false, showToast = false } = {}) {
       state.forumSelectedId = state.forumThreads[0].id;
     }
 
+    // Jika auto-refresh dan tidak ada perubahan data, jangan render ulang (scroll aman 100%)
+    if (silent && !changed) {
+      return;
+    }
+
+    // Simpan posisi scroll sebelum render ulang
+    const forumListEl = $('forum-list');
+    const prevListScroll = forumListEl ? forumListEl.scrollTop : 0;
+
+    const repliesListEl = $('forum-replies-list');
+    const prevRepliesScroll = repliesListEl ? repliesListEl.scrollTop : 0;
+
     const activeReplyInput = $('forum-reply-input');
     const isTypingReply = Boolean(activeReplyInput && document.activeElement === activeReplyInput);
+
     renderForumList();
+    if ($('forum-list')) $('forum-list').scrollTop = prevListScroll;
+
     if (!isTypingReply) {
       renderForumDetail();
+      if ($('forum-replies-list')) $('forum-replies-list').scrollTop = prevRepliesScroll;
     }
 
     if (showToast) toast(`Forum disinkronkan (${state.forumThreads.length} topik).`, 'ok');
@@ -1162,6 +1239,7 @@ function renderInspector(srv) {
     $('insp-content').classList.add('hidden');
     return;
   }
+  $('insp-empty').classList.remove('hidden');
   $('insp-empty').classList.add('hidden');
   $('insp-content').classList.remove('hidden');
 
@@ -2236,7 +2314,7 @@ function wireEvents() {
     try {
       const res = await window.fanAPI.importUserdata();
       if (res && res.ok) {
-        state.servers = res.servers;
+        state.servers = applyPartnerServers(res.servers);
         state.userdata = { ...state.userdata, exists: true, count: res.count, filePath: res.filePath };
         toast(`Berhasil mengimpor ${res.count} server favorit dari SA-MP!`, 'ok');
         renderHome();
@@ -2404,7 +2482,7 @@ function wireEvents() {
     try {
       const res = await window.fanAPI.removeServer(srv.ip, srv.port);
       if (res && Array.isArray(res.servers)) {
-        state.servers = res.servers;
+        state.servers = applyPartnerServers(res.servers);
         state.selectedKey = state.servers.length ? srvKey(state.servers[0]) : null;
         renderServerTable();
         renderHome();
@@ -2439,7 +2517,7 @@ function wireEvents() {
         password: $('add-srv-pass').value || ''
       });
       if (res && res.ok) {
-        state.servers = res.servers;
+        state.servers = applyPartnerServers(res.servers);
         state.selectedKey = srvKey({ ip, port: parsedPort });
         $('modal-add-server').classList.add('hidden');
         renderHome();
@@ -2796,7 +2874,7 @@ async function init() {
     const data = await window.fanAPI.getBootstrap();
     state.version = data.version || data.appVersion || '1.0.3';
     state.config = data.config || {};
-    state.servers = data.servers || [];
+    state.servers = applyPartnerServers(data.servers || []);
     state.history = data.history || [];
     state.registry = data.registry || null;
     state.serverImages = data.serverImages || {};
