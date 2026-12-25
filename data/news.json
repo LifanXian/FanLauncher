@@ -125,6 +125,17 @@
       "image": "../../assets/void.png",
       "url": "https://discord.gg/DNhhsKAGr",
       "urlLabel": "Join Discord"
+    },
+    
+    {
+      "id": "news-partnership-Discord",
+      "category": "server",
+      "title": "Resmi Partnership: TeraCity RolePlay",
+      "summary": "Void District Union is a UK inspired street collective rooted in Roadman culture. Unlike traditional US or Mexican street gangs, VDU represents a collective identity built around unity, loyalty, brotherhood, and respect.",
+      "date": "26 Des 2026",
+      "image": "../../assets/therarp.png",
+      "url": "https://discord.gg/VqYCPdZXjY",
+      "urlLabel": "Join Discord"
     }
   ]
 }
