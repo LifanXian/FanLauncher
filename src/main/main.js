@@ -54,6 +54,7 @@ let activeDownloadStream = null;
 let activeDownloadZip = null;
 let downloadCancelled = false;
 let packInstallInFlight = false;
+let tenrpPackInstallInFlight = false;
 let updaterInitialized = false;
 
 // Cache foto server dari weburl & cache berita
@@ -903,6 +904,8 @@ function startGtaExitWatcher() {
 
 function checkGtaFolder(gtaDir) {
   const target = String(gtaDir || '').trim();
+  const emptyTenrpStatus = { ready: false, missing: [], expectedCount: 0, installedCount: 0 };
+
   if (!target) {
     return {
       ok: false, valid: false, complete: false, canLaunchBasic: false, path: '', gtaPath: '',
@@ -910,6 +913,7 @@ function checkGtaFolder(gtaDir) {
       hasCleo: false, hasMoonloader: false, hasModloader: false, hasSampfuncs: false,
       files: {}, modDirs: [], missing: ['gta_sa.exe', 'samp.dll'],
       error: 'Folder GTA belum dipilih.',
+      tenrpStatus: emptyTenrpStatus,
     };
   }
 
@@ -921,6 +925,7 @@ function checkGtaFolder(gtaDir) {
         hasCleo: false, hasMoonloader: false, hasModloader: false, hasSampfuncs: false,
         files: {}, modDirs: [], missing: ['gta_sa.exe', 'samp.dll'],
         error: 'Folder GTA tidak ditemukan.',
+        tenrpStatus: emptyTenrpStatus,
       };
     }
   } catch {
@@ -930,6 +935,7 @@ function checkGtaFolder(gtaDir) {
       hasCleo: false, hasMoonloader: false, hasModloader: false, hasSampfuncs: false,
       files: {}, modDirs: [], missing: [],
       error: 'Folder GTA tidak dapat diakses.',
+      tenrpStatus: emptyTenrpStatus,
     };
   }
 
@@ -973,6 +979,23 @@ function checkGtaFolder(gtaDir) {
   if (!files.gta_sa) error = 'File gta_sa.exe tidak ada di folder ini.';
   else if (!files.samp_dll) error = 'File samp.dll tidak ada (SA-MP belum terpasang).';
 
+  const tenrpDir = resolveTenrpPackDir();
+  let tenrpStatus = { ready: false, missing: [], expectedCount: 0, installedCount: 0 };
+  if (tenrpDir) {
+    try {
+      const { files: tFiles } = collectPackEntries(tenrpDir);
+      const missingTenrp = tFiles
+        .filter((f) => !fs.existsSync(path.join(target, f.relPath)))
+        .map((f) => f.relPath.replace(/\\/g, '/'));
+      tenrpStatus = {
+        ready: tFiles.length > 0 && missingTenrp.length === 0,
+        missing: missingTenrp,
+        expectedCount: tFiles.length,
+        installedCount: tFiles.length - missingTenrp.length,
+      };
+    } catch {}
+  }
+
   return {
     ok: valid,
     valid,
@@ -992,6 +1015,7 @@ function checkGtaFolder(gtaDir) {
     modDirs,
     missing,
     error,
+    tenrpStatus,
   };
 }
 
@@ -1004,6 +1028,25 @@ function resolvePackDir() {
   candidates.push(path.join(__dirname, '..', '..', 'assets', 'pack'));
   if (!app.isPackaged && process.resourcesPath) {
     candidates.push(path.join(process.resourcesPath, 'pack'));
+  }
+  for (const dir of candidates) {
+    try {
+      if (dir && fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
+        return dir;
+      }
+    } catch {}
+  }
+  return '';
+}
+
+function resolveTenrpPackDir() {
+  const candidates = [];
+  if (app.isPackaged && process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, 'Tenpack'));
+  }
+  candidates.push(path.join(__dirname, '..', '..', 'assets', 'Tenpack'));
+  if (!app.isPackaged && process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, 'Tenpack'));
   }
   for (const dir of candidates) {
     try {
@@ -1077,6 +1120,41 @@ function getPackInfo() {
       hasSampDll: false,
       hasSampVoice: false,
       error: err.message || 'Gagal membaca folder paket bawaan.',
+    };
+  }
+}
+
+function getTenrpPackInfo() {
+  const packDir = resolveTenrpPackDir();
+  if (!packDir) {
+    return {
+      available: false,
+      packDir: '',
+      fileCount: 0,
+      totalBytes: 0,
+      files: [],
+      error: 'Folder paket TenRP (assets/Tenpack) tidak ditemukan di launcher.',
+    };
+  }
+  try {
+    const { files } = collectPackEntries(packDir);
+    const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+    return {
+      available: files.length > 0,
+      packDir,
+      fileCount: files.length,
+      totalBytes,
+      files: files.map((f) => f.relPath.replace(/\\/g, '/')),
+      error: files.length > 0 ? null : 'Folder paket TenRP (assets/Tenpack) kosong.',
+    };
+  } catch (err) {
+    return {
+      available: false,
+      packDir,
+      fileCount: 0,
+      totalBytes: 0,
+      files: [],
+      error: err.message || 'Gagal membaca folder paket TenRP.',
     };
   }
 }
@@ -1270,6 +1348,132 @@ async function handleInstallPack(_event, payload = {}) {
     return { ok: false, error: msg };
   } finally {
     packInstallInFlight = false;
+  }
+}
+
+async function handleInstallTenrpPack(_event, payload = {}) {
+  if (tenrpPackInstallInFlight) {
+    return { ok: false, error: 'Proses pemasangan file TenRP sedang berjalan.' };
+  }
+
+  const opts = payload && typeof payload === 'object' ? payload : { targetDir: payload };
+  const targetDir = String(opts.targetDir || loadStore().gtaPath || '').trim();
+  if (!targetDir) {
+    return { ok: false, error: 'Pilih folder GTA San Andreas terlebih dahulu.' };
+  }
+
+  const packDir = resolveTenrpPackDir();
+  if (!packDir) {
+    return { ok: false, error: 'Folder paket TenRP (assets/Tenpack) tidak ditemukan di launcher.' };
+  }
+
+  if (path.resolve(targetDir).toLowerCase() === path.resolve(packDir).toLowerCase()) {
+    return { ok: false, error: 'Folder tujuan tidak boleh sama dengan folder paket TenRP.' };
+  }
+
+  try {
+    if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+      return { ok: false, error: 'Folder GTA San Andreas tidak ditemukan.' };
+    }
+  } catch {
+    return { ok: false, error: 'Folder GTA San Andreas tidak dapat diakses.' };
+  }
+
+  if (await isGtaRunningWin()) {
+    return {
+      ok: false,
+      error: 'Tutup GTA San Andreas (gta_sa.exe) terlebih dahulu sebelum memasang file TenRP.',
+    };
+  }
+
+  tenrpPackInstallInFlight = true;
+  try {
+    const { files, dirs } = collectPackEntries(packDir);
+    if (!files.length) {
+      return { ok: false, error: 'Folder paket TenRP (assets/Tenpack) kosong.' };
+    }
+
+    const totalFiles = files.length;
+    const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+    let copiedFiles = 0;
+    let copiedBytes = 0;
+    let lastEmit = 0;
+
+    sendToWindow('install-tenrp-pack-progress', {
+      stage: 'preparing',
+      message: 'Menyiapkan file Ten Roleplay...',
+      percent: 0,
+      copiedFiles: 0,
+      totalFiles,
+      copiedBytes: 0,
+      totalBytes,
+      currentFile: '',
+    });
+
+    for (const relDir of dirs) {
+      await fs.promises.mkdir(path.join(targetDir, relDir), { recursive: true });
+    }
+
+    const emitCopyProgress = (currentFile, force = false) => {
+      const now = Date.now();
+      if (!force && now - lastEmit < 100) return;
+      lastEmit = now;
+      const pct = totalBytes > 0
+        ? Math.min(99, (copiedBytes / totalBytes) * 99)
+        : Math.min(99, (copiedFiles / Math.max(1, totalFiles)) * 99);
+      sendToWindow('install-tenrp-pack-progress', {
+        stage: 'copying',
+        message: `Menyalin ${currentFile}...`,
+        percent: pct,
+        copiedFiles,
+        totalFiles,
+        copiedBytes,
+        totalBytes,
+        currentFile,
+      });
+    };
+
+    for (const f of files) {
+      const destPath = path.join(targetDir, f.relPath);
+      await copyFileAsync(f.fullPath, destPath, (n) => {
+        copiedBytes += n;
+        emitCopyProgress(f.relPath, false);
+      });
+      copiedFiles++;
+      emitCopyProgress(f.relPath, copiedFiles === totalFiles);
+    }
+
+    const scan = checkGtaFolder(targetDir);
+    sendToWindow('install-tenrp-pack-progress', {
+      stage: 'done',
+      message: 'File wajib Ten Roleplay berhasil dipasang!',
+      percent: 100,
+      copiedFiles,
+      totalFiles,
+      copiedBytes,
+      totalBytes,
+      currentFile: '',
+    });
+
+    return {
+      ok: true,
+      targetDir,
+      copiedFiles,
+      totalFiles,
+      totalBytes,
+      scan,
+    };
+  } catch (err) {
+    const isPermErr = err && (err.code === 'EPERM' || err.code === 'EACCES');
+    const isBusyErr = err && err.code === 'EBUSY';
+    const msg = isPermErr
+      ? 'Akses ditolak saat menyalin file. Jalankan FanLauncher sebagai Administrator.'
+      : isBusyErr
+        ? `File sedang dipakai oleh program lain (${err.path || 'tutup GTA/SA-MP dulu'}).`
+        : (err.message || 'Gagal memasang file TenRP ke folder GTA.');
+    return { ok: false, error: msg };
+  } finally {
+    tenrpPackInstallInFlight = false;
   }
 }
 
@@ -1756,6 +1960,7 @@ ipcMain.handle('get-bootstrap', async () => {
     registry,
     scan,
     pack: getPackInfo(),
+    tenrpPack: getTenrpPackInfo(),
     userdata,
     wallpaper: activeWallpaper,
     wallpaperUrl: activeWallpaper,
@@ -1791,6 +1996,12 @@ ipcMain.handle('gta:check-folder', async (_e, gtaDir) => checkGtaFolder(gtaDir |
 // Bundled Pack Installer
 ipcMain.handle('get-pack-info', async () => getPackInfo());
 ipcMain.handle('install-pack', handleInstallPack);
+
+// TenRP Pack Installer (assets/Tenpack)
+ipcMain.handle('tenrp:pack-info', async () => getTenrpPackInfo());
+ipcMain.handle('get-tenrp-pack-info', async () => getTenrpPackInfo());
+ipcMain.handle('tenrp:install-pack', handleInstallTenrpPack);
+ipcMain.handle('install-tenrp-pack', handleInstallTenrpPack);
 
 ipcMain.handle('select-wallpaper', async () => {
   const res = await dialog.showOpenDialog(mainWindow || undefined, {

@@ -56,7 +56,10 @@ const state = {
   registry: null,
   scan: null,
   pack: null,
+  tenrpPack: null,
   installingPack: false,
+  tenrpInstalling: false,
+  tenrpInstalled: false,
   pendingLaunch: null,
   passwordCallback: null,
   tipTimer: null,
@@ -1239,7 +1242,6 @@ function renderInspector(srv) {
     $('insp-content').classList.add('hidden');
     return;
   }
-  $('insp-empty').classList.remove('hidden');
   $('insp-empty').classList.add('hidden');
   $('insp-content').classList.remove('hidden');
 
@@ -1443,6 +1445,7 @@ async function handleInstallPack() {
 
   state.installingPack = true;
   renderPackInfo();
+  renderTenrpPackInfo();
 
   const box = $('pack-progress-box');
   const stageEl = $('pack-stage-text');
@@ -1487,6 +1490,137 @@ async function handleInstallPack() {
   }
 }
 
+// ==================== TEN ROLEPLAY (TenRP) PACK (TERPISAH DI FOLDER Tenpack/) ====================
+function isTenrpReady(scan) {
+  if (!scan || !scan.tenrpStatus) return false;
+  return Boolean(scan.tenrpStatus.ready);
+}
+
+function renderTenrpPackInfo() {
+  const pill = $('tenrp-status-badge') || $('tenrp-status-pill');
+  const btnInstall = $('btn-tenrp-install');
+  const btnCheck = $('btn-tenrp-check');
+  const ready = isTenrpReady(state.scan);
+  const packAvailable = Boolean(state.tenrpPack && state.tenrpPack.available);
+
+  state.tenrpInstalled = ready;
+
+  if (pill) {
+    pill.className = `tenrp-status-pill ${ready ? 'is-installed' : 'is-pending'}`;
+    pill.innerHTML = state.tenrpInstalling
+      ? '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Memasang...'
+      : ready
+        ? '<i class="bi bi-check-circle-fill me-1"></i>Sudah terpasang'
+        : '<i class="bi bi-exclamation-circle me-1"></i>Belum terpasang';
+  }
+
+  if (btnCheck) {
+    btnCheck.disabled = state.tenrpInstalling || state.installingPack;
+  }
+
+  if (btnInstall) {
+    btnInstall.disabled = state.tenrpInstalling || state.installingPack || !packAvailable;
+    if (state.tenrpInstalling) {
+      btnInstall.innerHTML = '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Memasang...';
+    } else if (!packAvailable) {
+      btnInstall.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Tenpack Kosong';
+    } else if (ready) {
+      btnInstall.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Pasang Ulang File TenRP';
+    } else {
+      btnInstall.innerHTML = '<i class="bi bi-magic me-1"></i>Pasang File TenRP';
+    }
+  }
+}
+
+async function checkTenrpFiles() {
+  if (!state.config.gtaPath) {
+    return toast('Pilih folder GTA San Andreas terlebih dahulu.', 'err');
+  }
+
+  const btnCheck = $('btn-tenrp-check');
+  if (btnCheck) {
+    btnCheck.disabled = true;
+    btnCheck.innerHTML = '<i class="bi bi-arrow-repeat bi-spin me-1"></i>Mengecek...';
+  }
+
+  try {
+    const res = await window.fanAPI.scanGta(state.config.gtaPath);
+    state.scan = normalizeScan(res);
+    renderFilesView();
+    renderHome();
+
+    if (isTenrpReady(state.scan)) {
+      toast('Semua file TenRP sudah lengkap di folder GTA!', 'ok');
+    } else {
+      const miss = state.scan?.tenrpStatus?.missing || [];
+      const info = miss.length ? `Kurang: ${miss.join(', ')}` : 'File TenRP belum lengkap.';
+      toast(`${info} Klik "Pasang File TenRP".`, 'info');
+    }
+  } catch {
+    toast('Gagal mengecek file di folder GTA.', 'err');
+  } finally {
+    if (btnCheck) {
+      btnCheck.disabled = false;
+      btnCheck.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Cek File';
+    }
+  }
+}
+
+async function handleInstallTenrp() {
+  if (state.installingPack || state.tenrpInstalling) return;
+  if (!window.fanAPI?.installTenrpPack) {
+    return toast('Fitur pemasang Tenpack belum tersedia di preload.js.', 'err');
+  }
+  if (!state.tenrpPack || !state.tenrpPack.available) {
+    return toast((state.tenrpPack && state.tenrpPack.error) || 'Folder paket TenRP (assets/Tenpack) kosong atau belum ditemukan.', 'err');
+  }
+  if (!state.config.gtaPath) {
+    return toast('Pilih folder GTA San Andreas terlebih dahulu.', 'err');
+  }
+
+  state.tenrpInstalling = true;
+  renderPackInfo();
+  renderTenrpPackInfo();
+
+  const box = $('tenrp-progress-box');
+  const stageEl = $('tenrp-stage-text');
+  const pctEl = $('tenrp-pct');
+  const barEl = $('tenrp-bar');
+  const metaEl = $('tenrp-meta');
+
+  if (box) box.classList.remove('hidden');
+  if (stageEl) stageEl.textContent = 'Menyalin file Ten Roleplay dari folder Tenpack...';
+  if (pctEl) pctEl.textContent = '0%';
+  if (barEl) barEl.style.width = '0%';
+  if (metaEl) metaEl.textContent = '';
+
+  try {
+    const res = await window.fanAPI.installTenrpPack({ targetDir: state.config.gtaPath });
+    if (res && res.ok) {
+      if (res.scan) state.scan = normalizeScan(res.scan);
+      if (stageEl) stageEl.textContent = 'File Ten Roleplay berhasil dipasang!';
+      if (pctEl) pctEl.textContent = '100%';
+      if (barEl) barEl.style.width = '100%';
+      if (metaEl) {
+        metaEl.textContent = `${res.copiedFiles} / ${res.totalFiles} file • ${formatBytes(res.totalBytes)}`;
+      }
+      toast(`Berhasil memasang ${res.copiedFiles} file TenRP (${formatBytes(res.totalBytes)}) ke folder GTA!`, 'ok');
+      renderHome();
+    } else {
+      const msg = (res && res.error) || 'Gagal memasang file TenRP ke folder GTA.';
+      if (stageEl) stageEl.textContent = msg;
+      toast(msg, 'err');
+    }
+  } catch (err) {
+    const msg = (err && err.message) || 'Terjadi kesalahan saat memasang file TenRP.';
+    if (stageEl) stageEl.textContent = msg;
+    toast(msg, 'err');
+  } finally {
+    state.tenrpInstalling = false;
+    renderFilesView();
+  }
+}
+
 function renderFilesView() {
   $('input-gta-path').value = state.config.gtaPath || '';
   $('input-modpack-url').value = state.config.modpackUrl || '';
@@ -1495,6 +1629,7 @@ function renderFilesView() {
   }
 
   renderPackInfo();
+  renderTenrpPackInfo();
 
   const checklist = $('file-checklist');
   const modList = $('mod-dir-list');
@@ -2645,6 +2780,14 @@ function wireEvents() {
     btnInstallPack.onclick = handleInstallPack;
   }
 
+  // Ten Roleplay (TenRP) pack buttons (terpisah di folder Tenpack/)
+  if ($('btn-tenrp-check')) {
+    $('btn-tenrp-check').onclick = checkTenrpFiles;
+  }
+  if ($('btn-tenrp-install')) {
+    $('btn-tenrp-install').onclick = handleInstallTenrp;
+  }
+
   $('btn-start-dl').onclick = async () => {
     const url = ($('input-modpack-url').value || '').trim();
     if (!url) return toast('Masukkan URL unduhan (.zip) terlebih dahulu.', 'err');
@@ -2825,6 +2968,11 @@ function wireEvents() {
 
   window.fanAPI.onInstallPackProgress?.((p) => {
     if (!p) return;
+    const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+    const filesText = p.totalFiles ? `${p.copiedFiles ?? 0} / ${p.totalFiles} file` : '';
+    const bytesText = p.totalBytes ? `${formatBytes(p.copiedBytes)} / ${formatBytes(p.totalBytes)}` : '';
+    const metaText = [filesText, bytesText].filter(Boolean).join(' • ');
+
     const box = $('pack-progress-box');
     const stageEl = $('pack-stage-text');
     const pctEl = $('pack-pct');
@@ -2833,31 +2981,51 @@ function wireEvents() {
 
     if (box) box.classList.remove('hidden');
     if (stageEl) stageEl.textContent = p.message || 'Memasang paket...';
-    const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
     if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
     if (barEl) barEl.style.width = `${pct}%`;
-    if (metaEl) {
-      const filesText = p.totalFiles ? `${p.copiedFiles ?? 0} / ${p.totalFiles} file` : '';
-      const bytesText = p.totalBytes ? `${formatBytes(p.copiedBytes)} / ${formatBytes(p.totalBytes)}` : '';
-      metaEl.textContent = [filesText, bytesText].filter(Boolean).join(' • ');
-    }
+    if (metaEl) metaEl.textContent = metaText;
+  });
+
+  window.fanAPI.onInstallTenrpProgress?.((p) => {
+    if (!p) return;
+    const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+    const filesText = p.totalFiles ? `${p.copiedFiles ?? 0} / ${p.totalFiles} file` : '';
+    const bytesText = p.totalBytes ? `${formatBytes(p.copiedBytes)} / ${formatBytes(p.totalBytes)}` : '';
+    const metaText = [filesText, bytesText].filter(Boolean).join(' • ');
+
+    const tBox = $('tenrp-progress-box');
+    const tStage = $('tenrp-stage-text');
+    const tPct = $('tenrp-pct');
+    const tBar = $('tenrp-bar');
+    const tMeta = $('tenrp-meta');
+
+    if (tBox) tBox.classList.remove('hidden');
+    if (tStage) tStage.textContent = p.message || 'Menyalin file TenRP...';
+    if (tPct) tPct.textContent = `${Math.round(pct)}%`;
+    if (tBar) tBar.style.width = `${pct}%`;
+    if (tMeta) tMeta.textContent = metaText;
   });
 
   window.fanAPI.onDownloadProgress?.((p) => {
     if (!p) return;
+    const stageEl = $('dl-stage-text');
+    const pctEl = $('dl-pct');
+    const barEl = $('dl-bar');
+    const metaEl = $('dl-meta');
+
     if (p.stage === 'downloading') {
-      $('dl-stage-text').textContent = 'Mengunduh paket...';
-      $('dl-pct').textContent = `${Math.round(p.percent || 0)}%`;
-      $('dl-bar').style.width = `${p.percent || 0}%`;
+      if (stageEl) stageEl.textContent = 'Mengunduh paket...';
+      if (pctEl) pctEl.textContent = `${Math.round(p.percent || 0)}%`;
+      if (barEl) barEl.style.width = `${p.percent || 0}%`;
       const speed = p.speedBps ? `${formatBytes(p.speedBps)}/s` : 'menghitung...';
       const eta = p.etaSeconds != null ? ` • ETA ${p.etaSeconds}s` : '';
-      $('dl-meta').textContent = `${formatBytes(p.downloadedBytes)} / ${p.totalBytes ? formatBytes(p.totalBytes) : '?'}${eta} • ${speed}`;
+      if (metaEl) metaEl.textContent = `${formatBytes(p.downloadedBytes)} / ${p.totalBytes ? formatBytes(p.totalBytes) : '?'}${eta} • ${speed}`;
     } else if (p.stage === 'extracting') {
-      $('dl-stage-text').textContent = p.message || 'Mengekstrak arsip...';
-      $('dl-pct').textContent = '100%';
-      $('dl-bar').style.width = '100%';
-    } else {
-      $('dl-stage-text').textContent = p.message || p.stage;
+      if (stageEl) stageEl.textContent = p.message || 'Mengekstrak arsip...';
+      if (pctEl) pctEl.textContent = '100%';
+      if (barEl) barEl.style.width = '100%';
+    } else if (stageEl) {
+      stageEl.textContent = p.message || p.stage;
     }
   });
 }
@@ -2889,10 +3057,17 @@ async function init() {
     );
     state.scan = normalizeScan(data.scan);
     state.pack = data.pack || null;
+    state.tenrpPack = data.tenrpPack || null;
 
     if (!state.pack && window.fanAPI?.getPackInfo) {
       try {
         state.pack = await window.fanAPI.getPackInfo();
+      } catch {}
+    }
+
+    if (!state.tenrpPack && window.fanAPI?.getTenrpPackInfo) {
+      try {
+        state.tenrpPack = await window.fanAPI.getTenrpPackInfo();
       } catch {}
     }
 

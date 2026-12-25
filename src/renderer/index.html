@@ -647,6 +647,68 @@
             </div>
           </div>
         </div>
+
+        <!-- ==================== KHUSUS SERVER TEN ROLEPLAY (BUNDLED DI PACK/) ==================== -->
+        <div class="glass-panel card-pad tenrp-pack-section">
+          <div class="tenrp-pack-header">
+            <div class="tenrp-pack-title-wrap">
+              <div class="tenrp-pack-icon">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+              <div>
+                <div class="tenrp-pack-badges">
+                  <span class="update-badge badge-new"><i class="bi bi-star-fill me-1"></i>KHUSUS SERVER</span>
+                  <span class="tenrp-status-pill is-pending" id="tenrp-status-badge">
+                    <i class="bi bi-exclamation-circle me-1"></i>Belum terpasang
+                  </span>
+                </div>
+                <h3>Paket Wajib Server Ten Roleplay (TenRP)</h3>
+                <p class="muted-sm mb-0">
+                  Pasang file plugin <code>.asi</code> khusus untuk bermain di server <strong>Ten Roleplay</strong> (<code>82.25.36.26:7774</code>) langsung dari paket bawaan launcher (<code>pack/</code>) ke root folder GTA San Andreas yang aktif di atas.
+                </p>
+              </div>
+            </div>
+
+            <div class="tenrp-pack-actions">
+              <button id="btn-tenrp-check" class="btn-glass-sm" title="Cek status file TenRP di folder GTA">
+                <i class="bi bi-arrow-repeat me-1"></i>Cek File
+              </button>
+              <button id="btn-tenrp-install" class="btn-crimson">
+                <i class="bi bi-magic me-1"></i>Pasang File TenRP
+              </button>
+            </div>
+          </div>
+
+          <div class="tenrp-file-meta">
+            <div class="tenrp-meta-item">
+              <span>Sumber Paket</span>
+              <strong id="tenrp-file-name">2 file .asi (folder Tenpack/)</strong>
+            </div>
+            <div class="tenrp-meta-item">
+              <span>Lokasi Tujuan</span>
+              <strong id="tenrp-target-path">Root folder GTA San Andreas</strong>
+            </div>
+            <div class="tenrp-meta-item">
+              <span>Versi Paket</span>
+              <strong id="tenrp-file-version">v1.0.0</strong>
+            </div>
+            <div class="tenrp-meta-item">
+              <span>Server Partner</span>
+              <strong>Ten Roleplay (82.25.36.26:7774)</strong>
+            </div>
+          </div>
+
+          <div id="tenrp-progress-box" class="dl-box hidden">
+            <div class="dl-head">
+              <span id="tenrp-stage-text">Menyalin file Ten Roleplay dari paket bawaan...</span>
+              <strong id="tenrp-pct">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="tenrp-bar" class="progress-fill"></div>
+            </div>
+            <div class="dl-meta" id="tenrp-meta">0 / 0 file • Menyiapkan file...</div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== VIEW: SETTINGS ==================== -->

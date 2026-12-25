@@ -354,6 +354,11 @@ h1, h2, h3, h4, p {
   overflow: hidden;
 }
 
+#view-files {
+  overflow-y: auto;
+  padding-bottom: 28px;
+}
+
 .glass-panel {
   background: var(--bg-glass);
   backdrop-filter: blur(18px);
@@ -2081,6 +2086,109 @@ select.text-input option {
   background: var(--crimson);
   border-radius: 99px;
   transition: width 0.25s ease;
+}
+
+/* ==================== TEN ROLEPLAY PACK SECTION ==================== */
+.tenrp-pack-section {
+  margin-top: 16px;
+  border: 1px solid rgba(240, 15, 90, 0.35);
+  background: linear-gradient(135deg, rgba(18, 22, 28, 0.90), rgba(56, 14, 34, 0.42));
+}
+
+.tenrp-pack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tenrp-pack-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.tenrp-pack-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  color: #fb7185;
+  background: rgba(240, 15, 90, 0.16);
+  border: 1px solid rgba(240, 15, 90, 0.38);
+  flex-shrink: 0;
+}
+
+.tenrp-pack-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.tenrp-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tenrp-status-pill.is-pending {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.tenrp-status-pill.is-installed {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.tenrp-pack-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.tenrp-file-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.tenrp-meta-item {
+  background: rgba(11, 13, 18, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tenrp-meta-item span {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.tenrp-meta-item strong {
+  font-size: 0.84rem;
+  color: #f8fafc;
+  word-break: break-word;
 }
 
 .switch-list { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }

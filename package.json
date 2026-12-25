@@ -1,6 +1,6 @@
 {
   "name": "fanlauncher",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "FanLauncher — Desktop Launcher untuk San Andreas Multiplayer (SA-MP 0.3.7 / open.mp) oleh FanStudio",
   "author": "FanStudio",
   "license": "MIT",
@@ -42,6 +42,8 @@
       "assets/**/*",
       "!assets/pack",
       "!assets/pack/**/*",
+      "!assets/Tenpack",
+      "!assets/Tenpack/**/*",
       "data/**/*",
       "package.json"
     ],
@@ -49,6 +51,15 @@
       {
         "from": "assets/pack",
         "to": "pack",
+        "filter": [
+          "**/*",
+          "modloader/.data/**/*",
+          "modloader/.profiles/**/*"
+        ]
+      },
+      {
+        "from": "assets/Tenpack",
+        "to": "Tenpack",
         "filter": [
           "**/*",
           "modloader/.data/**/*",

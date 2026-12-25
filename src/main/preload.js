@@ -50,6 +50,17 @@ contextBridge.exposeInMainWorld('fanAPI', {
     return () => ipcRenderer.removeListener('install-pack-progress', fn);
   },
 
+  // TenRP Pack Installer (assets/Tenpack)
+  getTenrpPackInfo: () => ipcRenderer.invoke('tenrp:pack-info'),
+  installTenrpPack: (opts = {}) =>
+    ipcRenderer.invoke('tenrp:install-pack', typeof opts === 'string' ? { targetDir: opts } : opts),
+  onInstallTenrpProgress: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const fn = (_e, data) => cb(data);
+    ipcRenderer.on('install-tenrp-pack-progress', fn);
+    return () => ipcRenderer.removeListener('install-tenrp-pack-progress', fn);
+  },
+
   // Servers & USERDATA.DAT
   importUserdata: () => ipcRenderer.invoke('import-userdata'),
   exportUserdata: () => ipcRenderer.invoke('export-userdata'),
