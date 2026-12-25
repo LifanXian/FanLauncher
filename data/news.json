@@ -23,6 +23,47 @@
       "urlLabel": "Tonton Video"
     },
     {
+      "id": "news-yt-showcase",
+      "category": "youtube",
+      "title": "Gila bisa record tanpa obs dan bandicam!!!!! | GTA SA-MP",
+      "summary": "ini adalah recording untuk di gta nya langsung, seperti bodycam, cocok buat recording maupun live.",
+      "date": "5 Des 2026",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/recording.png",
+      "url": "https://youtu.be/4e6n3eqs8Kc?si=Q9HbRIeYXVPw-c0u",
+      "urlLabel": "Tonton Video"
+    },
+    {
+      "id": "news-yt-showcase",
+      "category": "youtube",
+      "title": "Mod Crosshair terbaru | GTA SA-MP",
+      "summary": "mod ini membuat crosshair kalian jauh lebih bagus dan menarik, tidak bikin boring dan kalian bisa custom sesuka hati kalian.",
+      "date": "17 Des 2026",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/image.png",
+      "url": "https://youtu.be/AzeoaBtCkYI?si=fDBjmJHUFuliBh-D",
+      "urlLabel": "Tonton Video"
+    },
+    {
+      "id": "news-yt-showcase",
+      "category": "youtube",
+      "title": "Kill effect keren banget support pc & mobile | gta samp",
+      "summary": "effect kill yang bisa di terima kalian cukup beragam, dan ini menurut saya efect kill yang paling keren.",
+      "date": "23 Des 2026",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/kill_effect.png",
+      "url": "https://youtu.be/m01-Oq3vfK0?si=9H00SUDbwnts6wd0",
+      "urlLabel": "Tonton Video"
+    },
+    {
+      "id": "news-yt-showcase",
+      "category": "youtube",
+      "title": "Launcher GTA SAMP 2026 Terbaru!!!! | FanLauncher",
+      "summary": "ini adalah launcher dari FanStudio, yang dimana tampilannya yang sudah mulai modern dan memiliki beberapa fitur, disini juga kalian bisa pasang mod voice tanpa perlu cari file voice ke mana-mana.",
+      "date": "25 Des 2026",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/launcher.png",
+      "url": "https://youtu.be/efT1TUFn1f4?si=TlWx1s4pNrzs2tm7",
+      "urlLabel": "Tonton Video"
+    },
+    
+    {
       "id": "news-launcher-v1",
       "category": "launcher",
       "title": "FanLauncher v1.0.2 Tersedia",
