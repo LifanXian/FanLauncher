@@ -84,7 +84,6 @@
       "urlLabel": "Info Lengkap"
     },
 
-    --TenRoleplay
     {
       "id": "news-partnership-server",
       "category": "server",
@@ -125,8 +124,8 @@
       "url": "https://discord.gg/MR6n6xm34c",
       "urlLabel": "Lihat Detail"
     },
+
     
-    -- VoidDistrict
     {
       "id": "news-partnership-Discord",
       "category": "server",
@@ -137,7 +136,8 @@
       "url": "https://discord.gg/DNhhsKAGr",
       "urlLabel": "Join Discord"
     },
-    -- TeraCityRP
+
+    
     {
       "id": "news-partnership-Discord",
       "category": "server",
