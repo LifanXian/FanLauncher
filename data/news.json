@@ -84,7 +84,7 @@
       "urlLabel": "Info Lengkap"
     },
 
-    
+    --TenRoleplay
     {
       "id": "news-partnership-server",
       "category": "server",
@@ -115,7 +115,18 @@
       "url": "https://discord.gg/MR6n6xm34c",
       "urlLabel": "Lihat Detail"
     },
+    {
+      "id": "news-browser-Mods",
+      "category": "browser",
+      "title": "Info Game: Hadir fitur mods",
+      "summary": "halo para gamers, di update kali ini TenRoleplay menyediakan fitur mods skin, kita bisa melihat custom skin orang lain dan termasuk kita sendiri,kita juga bisa custom kendaraan dan lain sebagainya. Jadi buat kalian buruan untuk lihat selengkapnya di discordnya TenRoleplay.",
+      "date": "27 Des 2026",
+      "image": "../../assets/mods.png",
+      "url": "https://discord.gg/MR6n6xm34c",
+      "urlLabel": "Lihat Detail"
+    },
     
+    -- VoidDistrict
     {
       "id": "news-partnership-Discord",
       "category": "server",
@@ -126,7 +137,7 @@
       "url": "https://discord.gg/DNhhsKAGr",
       "urlLabel": "Join Discord"
     },
-    
+    -- TeraCityRP
     {
       "id": "news-partnership-Discord",
       "category": "server",
