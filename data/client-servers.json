@@ -1,0 +1,16 @@
+{
+  "servers": [
+    {
+      "ip": "82.25.36.26",
+      "port": 7774,
+      "name": "[VOICE] Ten Roleplay | update everyday",
+      "manifest": ""
+    },
+    {
+      "ip": "31.58.143.154",
+      "port": 7010,
+      "name": "TeraCity RolePlay",
+      "manifest": ""
+    }
+  ]
+}

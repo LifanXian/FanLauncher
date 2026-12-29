@@ -16,6 +16,8 @@ const {
 } = require('./samp-registry');
 const { launchSequence, cancelLaunchSequence, findInjectorExe } = require('./game-launcher');
 const { queryServer } = require('./samp-query');
+const { syncClient, cancelSync } = require('./client-sync');
+let clientSyncBusy = false;
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -1792,6 +1794,20 @@ async function handleLaunchGame(_event, payload = {}) {
     saveStore({ nickname: normalized.nickname });
   }
 
+  if (clientSyncBusy) {
+    return { ok: false, error: 'Client sedang diperbarui.' };
+  }
+  clientSyncBusy = true;
+  try {
+    if (await isGtaRunningWin()) {
+      return { ok: false, error: 'Tutup GTA San Andreas terlebih dahulu.' };
+    }
+    const sync = await syncClient(normalized.gtaPath, { ip: normalized.ip, port: normalized.port }, (st) => sendToWindow('launch-status', st));
+    if (!sync.ok) return sync;
+  } finally {
+    clientSyncBusy = false;
+  }
+
   let result;
   try {
     result = await launchSequence(normalized, (status) => {
@@ -2233,6 +2249,7 @@ ipcMain.handle('cancel-download', async () => {
 ipcMain.handle('launch-game', handleLaunchGame);
 ipcMain.handle('gta:play-via-samp', handleLaunchGame);
 ipcMain.handle('cancel-launch', async () => {
+  cancelSync();
   clearLaunchCompleteTimer();
   stopGtaExitWatcher();
   return cancelLaunchSequence();
