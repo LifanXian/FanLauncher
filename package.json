@@ -44,6 +44,8 @@
       "!assets/pack/**/*",
       "!assets/Tenpack",
       "!assets/Tenpack/**/*",
+      "!assets/FanLauncherpack",
+      "!assets/FanLauncherpack/**/*",
       "data/**/*",
       "package.json"
     ],
@@ -64,6 +66,13 @@
           "**/*",
           "modloader/.data/**/*",
           "modloader/.profiles/**/*"
+        ]
+      },
+      {
+        "from": "assets/FanLauncherpack",
+        "to": "FanLauncherpack",
+        "filter": [
+          "**/*"
         ]
       }
     ],

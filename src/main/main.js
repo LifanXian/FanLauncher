@@ -17,6 +17,11 @@ const {
 const { launchSequence, cancelLaunchSequence, findInjectorExe } = require('./game-launcher');
 const { queryServer } = require('./samp-query');
 const { syncClient, cancelSync } = require('./client-sync');
+require('./fanpack')(
+  ipcMain,
+  async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,
+  () => isGtaRunningWin()
+);
 let clientSyncBusy = false;
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');

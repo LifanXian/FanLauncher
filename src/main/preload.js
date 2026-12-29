@@ -51,6 +51,9 @@ contextBridge.exposeInMainWorld('fanAPI', {
   },
 
   // TenRP Pack Installer (assets/Tenpack)
+  fanpackInfo: () => ipcRenderer.invoke('fanpack:info'),
+  fanpackInstall: () => ipcRenderer.invoke('fanpack:install'),
+  fanpackRemove: () => ipcRenderer.invoke('fanpack:remove'),
   getTenrpPackInfo: () => ipcRenderer.invoke('tenrp:pack-info'),
   installTenrpPack: (opts = {}) =>
     ipcRenderer.invoke('tenrp:install-pack', typeof opts === 'string' ? { targetDir: opts } : opts),
