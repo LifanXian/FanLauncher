@@ -1,24 +1,31 @@
 // Cinematic ala loading screen GTA sebelum masuk kota
 (() => {
-  const DELAY = 7000; // jeda sebelum game dijalankan
-  const SCENE = 3400; // lama satu adegan, diulang terus
+  const DELAY = 10000; // cinematic ditahan 10 detik sebelum game dijalankan
+  const HOLD = 4000; // tetap tampil setelah game dibuka, baru memudar
+  const FADE = 1500;
+  const SCENE = 2500; // 4 adegan x 2,5 detik = 10 detik
   if (typeof startRealLoading !== 'function') return;
   const realStart = startRealLoading;
 
   const style = document.createElement('style');
   style.textContent = `
-  .cine{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#12070f;color:#fff;transition:opacity .5s}
+  .cine{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#12070f;color:#fff;transition:opacity ${FADE}ms ease}
   .cine-scene{position:absolute;inset:0;opacity:0;transition:opacity .6s}
   .cine-scene.on{opacity:1}
-  .cine-sky{position:absolute;inset:0}
-  .cine-sun{position:absolute;width:52vh;height:52vh;border-radius:50%;background:#ffd23f;top:14vh}
-  .cine-city{position:absolute;left:-5%;right:-5%;bottom:0;height:42%;display:flex;align-items:flex-end}
-  .cine-city i{flex:1;background:#1a0a16;margin-right:3px}
-  .cine-char{position:absolute;bottom:-22vh;height:108vh;filter:drop-shadow(18px 0 0 rgba(0,0,0,.35))}
+  .cine-bg{position:absolute;inset:0;width:100%;height:100%}
+  .cine-fx{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 45%,transparent 45%,rgba(0,0,0,.65))}
+  .on .cine-bg .far{animation:cineFar ${SCENE + 700}ms linear both}
+  .on .cine-bg .near{animation:cineNear ${SCENE + 700}ms linear both}
+  @keyframes cineFar{from{transform:translateX(0)}to{transform:translateX(-18px)}}
+  @keyframes cineNear{from{transform:translateX(0)}to{transform:translateX(-50px)}}
+  .cine-char{position:absolute;bottom:9vh;height:82vh;filter:drop-shadow(18px 0 0 rgba(0,0,0,.35))}
   .on .cine-char{animation:cineChar ${SCENE + 700}ms ease-out both}
-  .on .cine-city{animation:cineCity ${SCENE + 700}ms linear both}
+  .cine-name{position:absolute;left:5vw;top:15vh;text-shadow:0 3px 0 #000}
+  .cine-name small{display:inline-block;background:#f0125a;padding:.3em .9em;border-radius:4px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
+  .cine-name strong{display:block;font:900 7vh/1.1 'Arial Black',sans-serif;text-transform:uppercase;margin-top:1vh}
+  .cine-name.gold small{background:linear-gradient(90deg,#ffd23f,#ff9f1c);color:#1a0a16}
+  .cine-name.gold strong{color:#ffd23f}
   @keyframes cineChar{from{transform:translateX(6vw) scale(1.04)}to{transform:translateX(0) scale(1)}}
-  @keyframes cineCity{from{transform:translateX(0)}to{transform:translateX(-3%)}}
   .cine-bar{position:absolute;left:0;right:0;height:8vh;background:#000}
   .cine-info{position:absolute;left:5vw;bottom:12vh;text-shadow:0 3px 0 #000}
   .cine-info h1{font:900 6vh/1 'Arial Black',sans-serif;text-transform:uppercase;max-width:60vw;margin:0 0 1vh}
@@ -28,25 +35,89 @@
   document.head.appendChild(style);
 
   const scenes = [
-    { sky: '#ff6a3d', chars: [['char1', 'right:8vw']], sun: 'right:6vw' },
-    { sky: '#7b2a8f', chars: [['char2', 'right:6vw']], sun: 'right:14vw' },
-    { sky: '#e0165c', chars: [['char1', 'right:24vw'], ['char2', 'right:1vw']], sun: 'right:12vw' },
+    { sky: ['#2b1055', '#ff5e62', '#ffc15e'], sun: [1150, 520], far: '#6b2456', near: '#1c0a1f',
+      img: 'keluarga', at: 'right:6vw', tag: 'Warga Kota', name: 'Fans Corleon<br>& Rachel Ayyubi' },
+    { sky: ['#050a24', '#1d2b64', '#7b4397'], sun: [1300, 200], far: '#1b1f4a', near: '#07081a', night: true,
+      img: 'fanscorleon', at: 'right:12vw', tag: 'Drip Boy', name: 'Fans Corleon' },
+    { sky: ['#3a0d3f', '#e0165c', '#ff9a44'], sun: [1050, 560], far: '#7a1747', near: '#190716',
+      img: 'rachel', at: 'right:14vw', tag: 'Warga Kota', name: 'Rachel Ayyubi' },
+    { sky: ['#04122e', '#0b3d91', '#3fa9f5'], sun: [1200, 240], far: '#10326b', near: '#050d22', night: true,
+      img: 'exclusive', at: 'right:12vw', tag: 'Exclusive Partnership', name: '60s BLOCC', gold: true },
   ];
+
+  // Background vektor: langit, matahari/bulan, gedung dua lapis, jalan, pohon palem
+  function background(s, n) {
+    let seed = 7 + n * 13;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    const towers = (color, min, max, light) => {
+      let out = '';
+      for (let x = -20; x < 1700;) {
+        const w = 60 + rnd() * 80;
+        const h = min + rnd() * (max - min);
+        const top = 760 - h;
+        out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${color}"/>`;
+        if (rnd() > 0.6) out += `<rect x="${x + w / 2}" y="${top - 30}" width="4" height="30" fill="${color}"/>`;
+        for (let wy = top + 14; wy < 740; wy += 22) {
+          for (let wx = x + 10; wx < x + w - 14; wx += 18) {
+            if (rnd() < light) out += `<rect x="${wx}" y="${wy}" width="7" height="10" fill="#ffd98a" opacity="${(0.35 + rnd() * 0.55).toFixed(2)}"/>`;
+          }
+        }
+        x += w + 4;
+      }
+      return out;
+    };
+
+    const palm = (x, h) => {
+      const y = 790 - h;
+      const leaves = [[-130, 30], [-105, -45], [-35, -80], [55, -72], [115, -30], [125, 45]]
+        .map(([dx, dy]) => `<path d="M${x} ${y} q${dx * 0.55} ${dy - 45} ${dx} ${dy} q${-dx * 0.55} ${-35} ${-dx} ${-dy}z"/>`).join('');
+      return `<g fill="#0c0410"><path d="M${x - 9} 800 q22 ${-h * 0.5} 6 ${-h - 10} l10 0 q10 ${h * 0.5} 6 ${h + 10}z"/>${leaves}</g>`;
+    };
+
+    const stars = s.night
+      ? Array.from({ length: 90 }, () => `<circle cx="${rnd() * 1600}" cy="${rnd() * 450}" r="${(0.6 + rnd() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + rnd() * 0.7).toFixed(2)}"/>`).join('')
+      : '';
+    const [sx, sy] = s.sun;
+    const lines = Array.from({ length: 10 }, (_, i) => `<rect x="${i * 190}" y="836" width="90" height="7" fill="#ffd23f" opacity=".75"/>`).join('');
+
+    return `<svg class="cine-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${s.sky[0]}"/><stop offset=".55" stop-color="${s.sky[1]}"/><stop offset=".85" stop-color="${s.sky[2]}"/>
+        </linearGradient>
+        <radialGradient id="glow${n}">
+          <stop offset="0" stop-color="#fff6d5" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#sky${n})"/>
+      ${stars}
+      <circle cx="${sx}" cy="${sy}" r="${s.night ? 160 : 330}" fill="url(#glow${n})"/>
+      <circle cx="${sx}" cy="${sy}" r="${s.night ? 60 : 140}" fill="${s.night ? '#f4f1ff' : '#ffd86b'}"/>
+      <g class="far">${towers(s.far, 120, 380, 0.08)}</g>
+      <g class="near">${towers(s.near, 70, 260, s.night ? 0.3 : 0.15)}</g>
+      <rect y="760" width="1600" height="140" fill="#14101a"/>
+      <rect y="760" width="1600" height="6" fill="#f0125a" opacity=".7"/>
+      ${lines}
+      ${palm(110, 520)}${palm(270, 380)}${palm(1530, 560)}
+    </svg>`;
+  }
 
   function build(serverName) {
     const root = document.createElement('div');
     root.className = 'cine';
-    root.innerHTML = scenes.map((s) => `
+    root.innerHTML = scenes.map((s, n) => `
       <div class="cine-scene">
-        <div class="cine-sky" style="background:linear-gradient(170deg,${s.sky},#2a0d24 85%)"></div>
-        <div class="cine-sun" style="${s.sun}"></div>
-        <div class="cine-city">${Array.from({ length: 26 }, (_, i) => `<i style="height:${25 + ((i * 37) % 70)}%"></i>`).join('')}</div>
-        ${s.chars.map(([file, at]) => `<img class="cine-char" style="${at}" src="../../assets/cinematic/${file}.webp" alt="">`).join('')}
+        ${background(s, n)}
+        <div class="cine-fx"></div>
+        <img class="cine-char" style="${s.at}" src="../../assets/cinematic/${s.img}.webp" alt="">
+        <div class="cine-name${s.gold ? ' gold' : ''}"><small>${s.tag}</small><strong>${s.name}</strong></div>
       </div>`).join('') + `
       <div class="cine-bar" style="top:0"></div><div class="cine-bar" style="bottom:0"></div>
       <div class="cine-info"><h1></h1><div class="cine-status">Memasuki kota...</div><div class="cine-line"><b></b></div></div>
       <button class="cine-cancel">Batal</button>`;
-    root.querySelector('h1').textContent = serverName;
+    root.querySelector('h1').textContent =
+      serverName.replace(/\[[^\]]*\]/g, '').split('|')[0].trim() || serverName;
     document.body.appendChild(root);
     return root;
   }
@@ -70,12 +141,28 @@
     bar.style.transition = `width ${DELAY}ms linear`;
     bar.style.width = '100%';
 
+    // lagu intro, mengecil di detik terakhir sebelum game dibuka
+    const music = new Audio('../../assets/cinematic/intro.m4a');
+    music.volume = 0.8;
+    // selalu diputar, tidak ikut setelan musik latar
+    music.play().catch((e) => console.warn('Lagu intro gagal diputar:', e.message));
+    let fader;
+    const stopMusic = () => {
+      if (fader) return;
+      fader = setInterval(() => {
+        music.volume = Math.max(0, music.volume - 0.08);
+        if (music.volume <= 0) { clearInterval(fader); music.pause(); }
+      }, 100);
+    };
+
     let launched = false;
     let cancelled = false;
     const close = () => {
       clearInterval(loop);
+      stopMusic();
       root.style.opacity = '0';
-      setTimeout(() => root.remove(), 500);
+      root.style.pointerEvents = 'none';
+      setTimeout(() => root.remove(), FADE);
       running = false;
     };
     let wake;
@@ -90,7 +177,11 @@
     launched = true;
     root.querySelector('.cine-status').textContent = 'Menjalankan game...';
     try {
-      await realStart(nickname);
+      const launching = realStart(nickname);
+      stopAmbientAudio(); // supaya tidak menimpa lagu intro
+      await launching;
+      const failed = $('load-title').textContent === 'Gagal Membuka Game';
+      if (!cancelled && !failed) await new Promise((resolve) => setTimeout(resolve, HOLD));
     } finally {
       if (!cancelled) close();
     }

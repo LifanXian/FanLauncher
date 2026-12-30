@@ -400,7 +400,7 @@ function updateSummary() {
   $('count-hist').textContent = state.history.length;
   $('home-subtitle').textContent = `${favs.length} server favorit • ${onlineCount} aktif merespons UDP`;
   $('display-nickname').textContent = state.config.nickname || 'Player';
-  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.3'}`;
+  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.6'}`;
 }
 
 // ==================== HOME VIEW ====================
