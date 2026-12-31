@@ -1,9 +1,11 @@
 // Cinematic ala loading screen GTA sebelum masuk kota
 (() => {
-  const DELAY = 10000; // cinematic ditahan 10 detik sebelum game dijalankan
-  const HOLD = 4000; // tetap tampil setelah game dibuka, baru memudar
+  // nilai bawaan; bisa diubah admin lewat data/cinematic.json
+  let DELAY = 12000;
+  let HOLD = 4000; // tetap tampil setelah game dibuka, baru memudar
   const FADE = 1500;
-  const SCENE = 2500; // 4 adegan x 2,5 detik = 10 detik
+  let SCENE = 2500;
+  let MUSIC = '../../assets/cinematic/intro.m4a';
   if (typeof startRealLoading !== 'function') return;
   const realStart = startRealLoading;
 
@@ -20,7 +22,7 @@
   @keyframes cineNear{from{transform:translateX(0)}to{transform:translateX(-50px)}}
   .cine-char{position:absolute;bottom:9vh;height:82vh;filter:drop-shadow(18px 0 0 rgba(0,0,0,.35))}
   .on .cine-char{animation:cineChar ${SCENE + 700}ms ease-out both}
-  .cine-name{position:absolute;left:5vw;top:15vh;text-shadow:0 3px 0 #000}
+  .cine-name{position:absolute;left:5vw;top:15vh;max-width:52vw;z-index:1;text-shadow:0 3px 0 #000}
   .cine-name small{display:inline-block;background:#f0125a;padding:.3em .9em;border-radius:4px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
   .cine-name strong{display:block;font:900 7vh/1.1 'Arial Black',sans-serif;text-transform:uppercase;margin-top:1vh}
   .cine-name.gold small{background:linear-gradient(90deg,#ffd23f,#ff9f1c);color:#1a0a16}
@@ -31,19 +33,53 @@
   .cine-info h1{font:900 6vh/1 'Arial Black',sans-serif;text-transform:uppercase;max-width:60vw;margin:0 0 1vh}
   .cine-line{width:34vw;height:6px;background:rgba(0,0,0,.6);margin-top:2vh}
   .cine-line b{display:block;height:100%;width:0;background:#f0125a}
-  .cine-cancel{position:absolute;right:3vw;bottom:1.8vh;background:none;border:1px solid #666;color:#ddd;padding:.3em 1.4em;border-radius:6px}`;
+  .cine-photo-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(26px) brightness(.45) saturate(1.3)}
+  .cine-photo{position:absolute;right:6vw;top:10vh;height:80vh;max-width:56vw;object-fit:contain;border-radius:14px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+  .on .cine-photo{animation:cinePhoto ${SCENE + 700}ms ease-out both}
+  @keyframes cinePhoto{from{transform:translateX(40px) scale(.97)}to{transform:none}}
+  .cine-actions{position:absolute;right:2.5vw;bottom:.9vh;display:flex;gap:10px;align-items:center;font-size:13px}
+  .cine-actions button{border:0;color:#fff;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+  .cine-actions button:hover{transform:translateY(-1px)}
+  .cine-sound{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 6px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+  .cine-mute{width:28px;height:28px;border-radius:50%;background:transparent;font-size:16px}
+  .cine-volume{-webkit-appearance:none;appearance:none;width:96px;height:5px;border-radius:9px;background:linear-gradient(90deg,#f0125a var(--v,80%),rgba(255,255,255,.22) var(--v,80%));cursor:pointer}
+  .cine-volume::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(240,18,90,.35)}
+  .cine-skip{display:flex;align-items:center;gap:8px;height:38px;padding:0 20px;border-radius:999px;font-weight:700;background:linear-gradient(90deg,#f0125a,#ff6a3d);box-shadow:0 4px 18px rgba(240,18,90,.45)}
+  .cine-skip b{min-width:2.2em;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.28);font-size:11px}
+  .cine-skip b:empty{display:none}
+  .cine-cancel{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1)}
+  .cine-cancel:hover{background:#c81e3c}`;
   document.head.appendChild(style);
 
-  const scenes = [
+  let scenes = [
     { sky: ['#2b1055', '#ff5e62', '#ffc15e'], sun: [1150, 520], far: '#6b2456', near: '#1c0a1f',
-      img: 'keluarga', at: 'right:6vw', tag: 'Warga Kota', name: 'Fans Corleon<br>& Rachel Ayyubi' },
+      img: '../../assets/cinematic/keluarga.webp', at: 'right:6vw', tag: 'Warga Kota', name: 'Fans Corleon & Rachel Ayyubi' },
     { sky: ['#050a24', '#1d2b64', '#7b4397'], sun: [1300, 200], far: '#1b1f4a', near: '#07081a', night: true,
-      img: 'fanscorleon', at: 'right:12vw', tag: 'Drip Boy', name: 'Fans Corleon' },
+      img: '../../assets/cinematic/fanscorleon.webp', at: 'right:12vw', tag: 'Drip Boy', name: 'Fans Corleon' },
     { sky: ['#3a0d3f', '#e0165c', '#ff9a44'], sun: [1050, 560], far: '#7a1747', near: '#190716',
-      img: 'rachel', at: 'right:14vw', tag: 'Warga Kota', name: 'Rachel Ayyubi' },
+      img: '../../assets/cinematic/rachel.webp', at: 'right:14vw', tag: 'Warga Kota', name: 'Rachel Ayyubi' },
     { sky: ['#04122e', '#0b3d91', '#3fa9f5'], sun: [1200, 240], far: '#10326b', near: '#050d22', night: true,
-      img: 'exclusive', at: 'right:12vw', tag: 'Exclusive Partnership', name: '60s BLOCC', gold: true },
+      img: '../../assets/cinematic/exclusive.webp', at: 'right:12vw', tag: 'Exclusive Partnership', name: '60s BLOCC', gold: true },
   ];
+
+  const themes = Object.fromEntries(['senja', 'malam', 'sunset', 'biru'].map((name, i) => [name, scenes[i]]));
+  const clamp = (v, min, max, fallback) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, +v)) : fallback);
+  const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  async function loadConfig() {
+    const res = await window.fanAPI.fetchCinematic?.().catch(() => null);
+    if (!res?.ok) return;
+    DELAY = clamp(res.duration, 3, 30, 12) * 1000;
+    HOLD = clamp(res.hold, 0, 10, 4) * 1000;
+    MUSIC = res.music || MUSIC;
+    scenes = res.scenes.map((s) => ({
+      ...(themes[s.theme] || themes.senja),
+      img: s.image, tag: s.tag, name: s.name, gold: Boolean(s.gold), at: 'right:10vw', photo: s.layout === 'photo',
+    }));
+    SCENE = DELAY / scenes.length;
+    scenes.forEach((s) => { new Image().src = s.img; });
+  }
+  loadConfig();
 
   // Background vektor: langit, matahari/bulan, gedung dua lapis, jalan, pohon palem
   function background(s, n) {
@@ -110,12 +146,21 @@
       <div class="cine-scene">
         ${background(s, n)}
         <div class="cine-fx"></div>
-        <img class="cine-char" style="${s.at}" src="../../assets/cinematic/${s.img}.webp" alt="">
-        <div class="cine-name${s.gold ? ' gold' : ''}"><small>${s.tag}</small><strong>${s.name}</strong></div>
+        ${s.photo
+          ? `<img class="cine-photo-bg" src="${esc(s.img)}" alt=""><div class="cine-fx"></div><img class="cine-photo" src="${esc(s.img)}" alt="">`
+          : `<img class="cine-char" style="${s.at}" src="${esc(s.img)}" alt="">`}
+        <div class="cine-name${s.gold ? ' gold' : ''}"><small>${esc(s.tag)}</small><strong>${esc(s.name)}</strong></div>
       </div>`).join('') + `
       <div class="cine-bar" style="top:0"></div><div class="cine-bar" style="bottom:0"></div>
       <div class="cine-info"><h1></h1><div class="cine-status">Memasuki kota...</div><div class="cine-line"><b></b></div></div>
-      <button class="cine-cancel">Batal</button>`;
+      <div class="cine-actions">
+        <div class="cine-sound">
+          <button class="cine-mute" aria-label="Matikan lagu"><i class="bi bi-volume-up-fill"></i></button>
+          <input class="cine-volume" type="range" min="0" max="100" aria-label="Volume lagu intro">
+        </div>
+        <button class="cine-skip">Lewati <b class="cine-left"></b><i class="bi bi-skip-forward-fill"></i></button>
+        <button class="cine-cancel" aria-label="Batal masuk"><i class="bi bi-x-lg"></i></button>
+      </div>`;
     root.querySelector('h1').textContent =
       serverName.replace(/\[[^\]]*\]/g, '').split('|')[0].trim() || serverName;
     document.body.appendChild(root);
@@ -142,9 +187,38 @@
     bar.style.width = '100%';
 
     // lagu intro, mengecil di detik terakhir sebelum game dibuka
-    const music = new Audio('../../assets/cinematic/intro.m4a');
-    music.volume = 0.8;
-    // selalu diputar, tidak ikut setelan musik latar
+    const music = new Audio(MUSIC);
+    // volume pilihan pemain diingat, 0 = lagu dimatikan
+    let saved = 80;
+    try { saved = clamp(localStorage.getItem('cineVolume') ?? 80, 0, 100, 80); } catch {}
+    const slider = root.querySelector('.cine-volume');
+    slider.value = saved;
+    music.volume = saved / 100;
+    const muteBtn = root.querySelector('.cine-mute');
+    const paint = () => {
+      const v = Number(slider.value);
+      music.volume = v / 100;
+      slider.style.setProperty('--v', `${v}%`);
+      muteBtn.firstElementChild.className = `bi bi-volume-${v === 0 ? 'mute' : v < 50 ? 'down' : 'up'}-fill`;
+    };
+    const remember = () => { try { localStorage.setItem('cineVolume', slider.value); } catch {} };
+    let beforeMute = saved || 80;
+    slider.oninput = () => { paint(); remember(); };
+    muteBtn.onclick = () => {
+      if (Number(slider.value)) { beforeMute = slider.value; slider.value = 0; } else slider.value = beforeMute;
+      paint(); remember();
+    };
+    paint();
+
+    // hitung mundur di tombol Lewati
+    const leftLabel = root.querySelector('.cine-left');
+    const endsAt = Date.now() + DELAY;
+    const showLeft = () => {
+      const sec = Math.ceil((endsAt - Date.now()) / 1000);
+      leftLabel.textContent = sec > 0 ? `${sec}s` : '';
+    };
+    showLeft();
+    const counter = setInterval(showLeft, 250);
     music.play().catch((e) => console.warn('Lagu intro gagal diputar:', e.message));
     let fader;
     const stopMusic = () => {
@@ -159,6 +233,7 @@
     let cancelled = false;
     const close = () => {
       clearInterval(loop);
+      clearInterval(counter);
       stopMusic();
       root.style.opacity = '0';
       root.style.pointerEvents = 'none';
@@ -166,6 +241,13 @@
       running = false;
     };
     let wake;
+    let skipped = false;
+    let endHold = () => {};
+    root.querySelector('.cine-skip').onclick = () => {
+      skipped = true;
+      if (launched) endHold();
+      else wake();
+    };
     root.querySelector('.cine-cancel').onclick = async () => {
       cancelled = true;
       if (launched) await window.fanAPI.cancelLaunch().catch(() => {});
@@ -181,9 +263,12 @@
       stopAmbientAudio(); // supaya tidak menimpa lagu intro
       await launching;
       const failed = $('load-title').textContent === 'Gagal Membuka Game';
-      if (!cancelled && !failed) await new Promise((resolve) => setTimeout(resolve, HOLD));
+      if (!cancelled && !failed && !skipped) {
+        await new Promise((resolve) => { endHold = resolve; setTimeout(resolve, HOLD); });
+      }
     } finally {
       if (!cancelled) close();
+      loadConfig(); // ambil konten terbaru untuk berikutnya
     }
   };
 })();

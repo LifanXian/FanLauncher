@@ -30,7 +30,7 @@ const RP_TIPS = [
 ];
 
 const state = {
-  version: '1.0.3',
+  version: '1.0.7',
   config: {},
   servers: [],
   history: [],
@@ -400,7 +400,7 @@ function updateSummary() {
   $('count-hist').textContent = state.history.length;
   $('home-subtitle').textContent = `${favs.length} server favorit • ${onlineCount} aktif merespons UDP`;
   $('display-nickname').textContent = state.config.nickname || 'Player';
-  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.6'}`;
+  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.7'}`;
 }
 
 // ==================== HOME VIEW ====================
@@ -3040,7 +3040,7 @@ async function init() {
 
   try {
     const data = await window.fanAPI.getBootstrap();
-    state.version = data.version || data.appVersion || '1.0.3';
+    state.version = data.version || data.appVersion || '1.0.7';
     state.config = data.config || {};
     state.servers = applyPartnerServers(data.servers || []);
     state.history = data.history || [];

@@ -2,6 +2,16 @@
   "updatedAt": "30 Des 2026",
   "items": [
     {
+      "id": "news-launcher-v107",
+      "category": "launcher",
+      "title": "FanLauncher v1.0.7",
+      "summary": "Tombol Lewati dan volume lagu intro, hitung mundur event kota, Cek & Perbaiki File, serta Kirim Log.",
+      "date": "30 Des 2026",
+      "image": "../../assets/wallpaper.png",
+      "url": "https://github.com/LifanXian/FanLauncher/releases",
+      "urlLabel": "Lihat Rilis"
+    },
+    {
       "id": "news-launcher-v106",
       "category": "launcher",
       "title": "FanLauncher v1.0.6: Cinematic Baru",

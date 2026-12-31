@@ -51,6 +51,11 @@ contextBridge.exposeInMainWorld('fanAPI', {
   },
 
   // TenRP Pack Installer (assets/Tenpack)
+  fetchCinematic: () => ipcRenderer.invoke('content:cinematic'),
+  fetchEvents: () => ipcRenderer.invoke('content:events'),
+  checkFiles: () => ipcRenderer.invoke('tools:check'),
+  repairFiles: () => ipcRenderer.invoke('tools:repair'),
+  collectLogs: () => ipcRenderer.invoke('tools:logs'),
   fetchGallery: () => ipcRenderer.invoke('gallery:fetch'),
   fanpackInfo: () => ipcRenderer.invoke('fanpack:info'),
   fanpackInstall: () => ipcRenderer.invoke('fanpack:install'),

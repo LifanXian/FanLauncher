@@ -2686,3 +2686,10 @@ code {
 .gallery-lightbox { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .gallery-lightbox.hidden { display: none; }
 .gallery-lightbox img { max-width: 94vw; max-height: 92vh; }
+
+/* ==================== EVENT & PERAWATAN ==================== */
+.update-card.event-card { border-color: rgba(255,210,63,0.55); background: rgba(255,210,63,0.1); }
+.event-count { margin-top: 4px; font-weight: 800; color: #ffd23f; font-variant-numeric: tabular-nums; }
+#tools-output { white-space: pre-wrap; margin-top: 10px; max-height: 180px; overflow-y: auto; }
+.tools-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.tools-desc { font-size: 12px; color: rgba(226,232,240,0.7); }

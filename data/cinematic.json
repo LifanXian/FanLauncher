@@ -1,0 +1,49 @@
+{
+  "duration": 12,
+  "hold": 4,
+  "music": "assets/cinematic/intro.m4a",
+  "scenes": [
+    {
+      "image": "assets/cinematic/foto-fans-spbu.webp",
+      "tag": "Drip Boy",
+      "name": "Fans Corleon",
+      "theme": "senja",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-rachel-spbu.webp",
+      "tag": "Warga Kota",
+      "name": "Rachel Ayyubi",
+      "theme": "sunset",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-fans-potret.webp",
+      "tag": "Drip Boy",
+      "name": "Fans Corleon",
+      "theme": "malam",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-rachel-mobil.webp",
+      "tag": "Warga Kota",
+      "name": "Rachel Ayyubi",
+      "theme": "biru",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-fans-sign.webp",
+      "tag": "Drip Boy",
+      "name": "Fans Corleon",
+      "theme": "senja",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-rachel-senja.webp",
+      "tag": "Warga Kota",
+      "name": "Rachel Ayyubi",
+      "theme": "malam",
+      "layout": "photo"
+    }
+  ]
+}

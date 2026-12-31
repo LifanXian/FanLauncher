@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; font-src 'self' data:; script-src 'self'; connect-src 'self' https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; media-src 'self' file: https://raw.githubusercontent.com; font-src 'self' data:; script-src 'self'; connect-src 'self' https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app;" />
   <title>FanLauncher — SA-MP Client</title>
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css" />
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css" />
@@ -208,6 +208,15 @@
               <div id="feed-updates-list" class="update-feed-list">
                 <article class="update-card is-latest">
                   <div class="update-card-top">
+                    <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.7</span>
+                    <span class="update-date">30 Des 2026</span>
+                  </div>
+                  <div class="update-title">Lewati Cinematic, Event &amp; Perawatan File</div>
+                  <p>Tombol <strong>Lewati</strong> dan volume lagu intro, hitung mundur event kota, serta <code>Cek File</code> dan <code>Kirim Log</code> di Pengaturan.</p>
+                </article>
+
+                <article class="update-card">
+                  <div class="update-card-top">
                     <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.6</span>
                     <span class="update-date">30 Des 2026</span>
                   </div>
@@ -316,7 +325,7 @@
                 </button>
               </div>
 
-              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.6</div>
+              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.7</div>
             </div>
           </aside>
         </div>
@@ -821,10 +830,18 @@
               <img src="../../assets/logo-full.png" alt="FanStudio" class="about-logo" />
               <div>
                 <strong>FanLauncher</strong>
-                <div class="muted-sm">Versi 1.0.6 • Dibuat oleh FanStudio</div>
+                <div class="muted-sm">Versi 1.0.7 • Dibuat oleh FanStudio</div>
                 <div class="muted-sm">Mendukung SA-MP 0.3.7 &amp; open.mp di Windows 10/11 (64-bit).</div>
               </div>
             </div>
+          </div>
+          <div class="glass-panel card-pad">
+            <div class="tools-title"><i class="bi bi-tools me-2 text-warning"></i>Perawatan &amp; Bantuan</div>
+            <p class="tools-desc">Cek file mod yang rusak/hilang, atau kumpulkan log kalau ada bug.</p>
+            <button type="button" class="mini-btn" id="btn-tools-check"><i class="bi bi-shield-check me-1"></i>Cek File</button>
+            <button type="button" class="mini-btn hidden" id="btn-tools-repair"><i class="bi bi-wrench me-1"></i>Perbaiki</button>
+            <button type="button" class="mini-btn ghost" id="btn-tools-logs"><i class="bi bi-file-earmark-zip me-1"></i>Kirim Log</button>
+            <div id="tools-output" class="muted-sm"></div>
           </div>
         </div>
       </section>
@@ -1005,6 +1022,7 @@
   <div id="gallery-lightbox" class="gallery-lightbox hidden"><img alt="" /></div>
   <script src="renderer.js"></script>
   <script src="gallery.js"></script>
+  <script src="extras.js"></script>
   <script src="cinematic.js"></script>
   <script src="fanpack-card.js"></script>
   <script src="i18n.js"></script>

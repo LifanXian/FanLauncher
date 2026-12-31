@@ -23,6 +23,13 @@ require('./fanpack')(
   () => isGtaRunningWin()
 );
 require('./gallery')(ipcMain, app);
+require('./content')(ipcMain, app);
+require('./tools')(ipcMain, {
+  app,
+  shell,
+  getGtaPath: async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,
+  isGtaRunning: () => isGtaRunningWin(),
+});
 let clientSyncBusy = false;
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
