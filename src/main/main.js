@@ -17,6 +17,12 @@ const {
 const { launchSequence, cancelLaunchSequence, findInjectorExe } = require('./game-launcher');
 const { queryServer } = require('./samp-query');
 const { syncClient, cancelSync } = require('./client-sync');
+require('./modmanager')(
+  ipcMain,
+  async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,
+  () => isGtaRunningWin(),
+  path.join(app.getPath('userData'), 'mod-profiles.json')
+);
 require('./fanpack')(
   ipcMain,
   async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,

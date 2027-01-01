@@ -230,11 +230,11 @@
               <div id="feed-updates-list" class="update-feed-list">
                 <article class="update-card is-latest">
                   <div class="update-card-top">
-                    <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.8</span>
+                    <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.9</span>
                     <span class="update-date">1 Jan 2027</span>
                   </div>
                   <div class="update-title">Mode Aman, Antrian &amp; Riwayat Main</div>
-                  <p><strong>Mode Aman</strong> kalau karakter stuck, antrian server penuh, grafik <strong>Riwayat Main</strong>, dan export/import setelan. Influencer baru <strong>Trizanami</strong> hadir di loading screen dan News.</p>
+                  <p><strong>Mode Aman</strong> kalau karakter stuck, antrian server penuh, grafik <strong>Riwayat Main</strong>, dan export/import setelan. Influencer baru <strong>Trizanami</strong> hadir di loading screen dan News. Loading screen kini <strong>layar penuh</strong>, ada pilihan <strong>Cinematic singkat</strong> di Settings, dan <strong>FanClient</strong> (uji coba) diperbarui. Baru: <strong>Pengelola Mod</strong> di Files &amp; Mods, dengan <strong>profil mod per server</strong> dan tombol Nyalakan semua.</p>
                 </article>
 
                 <article class="update-card">
@@ -850,6 +850,10 @@
                 <span>Aktifkan musik ambient otomatis saat launcher dibuka</span>
                 <input type="checkbox" id="set-audio-enabled" checked />
               </label>
+              <label class="switch-row">
+                <span>Cinematic singkat saat Masuk Kota (2 foto, sekitar 7 detik)</span>
+                <input type="checkbox" id="set-cine-short" />
+              </label>
             </div>
 
             <label class="field-label">
@@ -1111,6 +1115,7 @@
   <script src="online.js"></script>
   <script src="cinematic.js"></script>
   <script src="fanpack-card.js"></script>
+  <script src="modmanager.js"></script>
   <script src="i18n.js"></script>
 </body>
 </html>

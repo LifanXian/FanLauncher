@@ -16,12 +16,12 @@
   .cine-scene.on{opacity:1}
   .cine-bg{position:absolute;inset:0;width:100%;height:100%}
   .cine-fx{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 45%,transparent 45%,rgba(0,0,0,.65))}
-  .on .cine-bg .far{animation:cineFar ${SCENE + 700}ms linear both}
-  .on .cine-bg .near{animation:cineNear ${SCENE + 700}ms linear both}
+  .on .cine-bg .far{animation:cineFar 5000ms linear both}
+  .on .cine-bg .near{animation:cineNear 5000ms linear both}
   @keyframes cineFar{from{transform:translateX(0)}to{transform:translateX(-18px)}}
   @keyframes cineNear{from{transform:translateX(0)}to{transform:translateX(-50px)}}
   .cine-char{position:absolute;bottom:9vh;height:82vh;filter:drop-shadow(18px 0 0 rgba(0,0,0,.35))}
-  .on .cine-char{animation:cineChar ${SCENE + 700}ms ease-out both}
+  .on .cine-char{animation:cineChar 5000ms ease-out both}
   .cine-name{position:absolute;left:5vw;top:15vh;max-width:52vw;z-index:1;text-shadow:0 3px 0 #000}
   .cine-name small{display:inline-block;background:#f0125a;padding:.3em .9em;border-radius:4px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-shadow:none}
   .cine-name strong{display:block;font:900 7vh/1.1 'Arial Black',sans-serif;text-transform:uppercase;margin-top:1vh}
@@ -36,7 +36,7 @@
   .cine-photo-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(26px) brightness(.45) saturate(1.3)}
   .cine-photo-bg ~ .cine-name{max-width:40vw}
   .cine-photo{position:absolute;right:6vw;top:10vh;height:80vh;max-width:56vw;object-fit:contain;border-radius:14px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
-  .on .cine-photo{animation:cinePhoto ${SCENE + 700}ms ease-out both}
+  .on .cine-photo{animation:cinePhoto 5000ms ease-out both}
   @keyframes cinePhoto{from{transform:translateX(40px) scale(.97)}to{transform:none}}
   .cine-actions{position:absolute;right:2.5vw;bottom:.9vh;display:flex;gap:10px;align-items:center;font-size:13px}
   .cine-actions button{border:0;color:#fff;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
@@ -48,8 +48,31 @@
   .cine-skip{display:flex;align-items:center;gap:8px;height:38px;padding:0 20px;border-radius:999px;font-weight:700;background:linear-gradient(90deg,#f0125a,#ff6a3d);box-shadow:0 4px 18px rgba(240,18,90,.45)}
   .cine-skip b{min-width:2.2em;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.28);font-size:11px}
   .cine-skip b:empty{display:none}
-  .cine-cancel{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1)}
-  .cine-cancel:hover{background:#c81e3c}`;
+  /* layar penuh tanpa bar hitam, tombol transparan */
+  .cine-scene{transition:opacity 1.2s ease}
+  .cine-scene .cine-name{opacity:0;transition:opacity .25s}
+  .cine-scene.on .cine-name{opacity:1;transition:opacity .6s .9s}
+  .cine::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45vh;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none}
+  .cine-photo{right:0;top:0;width:52vw;max-width:none;height:100%;object-fit:cover;object-position:50% 12%;border-radius:0;filter:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%)}
+  .on .cine-photo{animation:cinePhoto 5000ms ease-out both}
+  @keyframes cinePhoto{from{transform:scale(1.09)}to{transform:scale(1.02)}}
+  .cine-info{z-index:2;bottom:13vh}
+  .cine-actions{position:static}
+  .cine-actions button{background:none;box-shadow:none}
+  .cine-sound{position:absolute;z-index:3;left:5vw;bottom:4vh;height:auto;padding:0;gap:10px;background:none;border:0;opacity:.8}
+  .cine-mute{width:24px;height:24px;padding:0;font-size:18px}
+  .cine-volume{width:120px;height:3px;background:linear-gradient(90deg,#fff var(--v,80%),rgba(255,255,255,.25) var(--v,80%))}
+  .cine-volume::-webkit-slider-thumb{width:11px;height:11px;box-shadow:none}
+  .cine-percent{font-style:normal;font-size:11px;opacity:.7;min-width:3em}
+  .cine-skip{position:absolute;z-index:3;right:3.5vw;bottom:3.2vh;padding:0;font-size:18px;opacity:.75}
+  .cine-skip:hover{opacity:1}
+  .cine-arrows i{display:inline-block;margin-right:-3px;animation:cineArrow 1.2s infinite}
+  .cine-arrows i:nth-child(2){animation-delay:.2s}
+  .cine-arrows i:nth-child(3){animation-delay:.4s}
+  @keyframes cineArrow{0%,100%{opacity:.25}50%{opacity:1}}
+  .cine-skip b{background:none;font-weight:400;opacity:.65}
+  .cine-cancel{position:absolute;z-index:3;right:2.5vw;top:4vh;width:38px;height:38px;border-radius:50%;opacity:.55}
+  .cine-cancel:hover{opacity:1;background:#c81e3c}`;
   document.head.appendChild(style);
 
   let scenes = [
@@ -152,14 +175,14 @@
           : `<img class="cine-char" style="${s.at}" src="${esc(s.img)}" alt="">`}
         <div class="cine-name${s.gold ? ' gold' : ''}"><small>${esc(s.tag)}</small><strong>${esc(s.name)}</strong></div>
       </div>`).join('') + `
-      <div class="cine-bar" style="top:0"></div><div class="cine-bar" style="bottom:0"></div>
       <div class="cine-info"><h1></h1><div class="cine-status">Memasuki kota...</div><div class="cine-line"><b></b></div></div>
       <div class="cine-actions">
         <div class="cine-sound">
           <button class="cine-mute" aria-label="Matikan lagu"><i class="bi bi-volume-up-fill"></i></button>
           <input class="cine-volume" type="range" min="0" max="100" aria-label="Volume lagu intro">
+          <em class="cine-percent"></em>
         </div>
-        <button class="cine-skip">Lewati <b class="cine-left"></b><i class="bi bi-skip-forward-fill"></i></button>
+        <button class="cine-skip">Lewati <span class="cine-arrows"><i class="bi bi-chevron-right"></i><i class="bi bi-chevron-right"></i><i class="bi bi-chevron-right"></i></span><b class="cine-left"></b></button>
         <button class="cine-cancel" aria-label="Batal masuk"><i class="bi bi-x-lg"></i></button>
       </div>`;
     root.querySelector('h1').textContent =
@@ -168,23 +191,40 @@
     return root;
   }
 
+  // pilihan di Settings: cinematic singkat
+  const isShort = () => { try { return localStorage.getItem('cineShort') === '1'; } catch { return false; } };
+  const shortBox = document.getElementById('set-cine-short');
+  if (shortBox) {
+    shortBox.checked = isShort();
+    shortBox.onchange = () => { try { localStorage.setItem('cineShort', shortBox.checked ? '1' : '0'); } catch {} };
+  }
+
   let running = false;
   startRealLoading = async function (nickname) {
     const pl = state.pendingLaunch;
     if (!pl || running) return;
     running = true;
     const root = build(pl.hostname || 'FanLauncher');
-    const list = [...root.querySelectorAll('.cine-scene')];
+    let list = [...root.querySelectorAll('.cine-scene')];
+    const short = isShort();
+    if (short && list.length > 2) { // pilih dua foto acak, sisanya dibuang
+      const keep = [...list].sort(() => Math.random() - 0.5).slice(0, 2);
+      list.filter((el) => !keep.includes(el)).forEach((el) => el.remove());
+      list = keep;
+    }
     let index = 0;
     list[0].classList.add('on');
+    const PER_FOTO = 3500;
+    const total = short ? list.length * PER_FOTO : Math.max(DELAY, list.length * PER_FOTO);
     const loop = setInterval(() => {
+      if (index >= list.length - 1) return; // berhenti di foto terakhir
       list[index].classList.remove('on');
-      index = (index + 1) % list.length;
+      index += 1;
       list[index].classList.add('on');
-    }, SCENE);
+    }, total / list.length);
     const bar = root.querySelector('.cine-line b');
     bar.getBoundingClientRect();
-    bar.style.transition = `width ${DELAY}ms linear`;
+    bar.style.transition = `width ${total}ms linear`;
     bar.style.width = '100%';
 
     // lagu intro, mengecil di detik terakhir sebelum game dibuka
@@ -200,6 +240,7 @@
       const v = Number(slider.value);
       music.volume = v / 100;
       slider.style.setProperty('--v', `${v}%`);
+      root.querySelector('.cine-percent').textContent = `${v}%`;
       muteBtn.firstElementChild.className = `bi bi-volume-${v === 0 ? 'mute' : v < 50 ? 'down' : 'up'}-fill`;
     };
     const remember = () => { try { localStorage.setItem('cineVolume', slider.value); } catch {} };
@@ -213,7 +254,7 @@
 
     // hitung mundur di tombol Lewati
     const leftLabel = root.querySelector('.cine-left');
-    const endsAt = Date.now() + DELAY;
+    const endsAt = Date.now() + total;
     const showLeft = () => {
       const sec = Math.ceil((endsAt - Date.now()) / 1000);
       leftLabel.textContent = sec > 0 ? `${sec}s` : '';
@@ -255,7 +296,7 @@
       else wake();
       close();
     };
-    await new Promise((resolve) => { wake = resolve; setTimeout(resolve, DELAY); });
+    await new Promise((resolve) => { wake = resolve; setTimeout(resolve, total); });
     if (cancelled) return;
     launched = true;
     root.querySelector('.cine-status').textContent = 'Menjalankan game...';

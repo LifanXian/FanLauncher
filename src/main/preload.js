@@ -60,6 +60,13 @@ contextBridge.exposeInMainWorld('fanAPI', {
   fanpackInfo: () => ipcRenderer.invoke('fanpack:info'),
   fanpackInstall: () => ipcRenderer.invoke('fanpack:install'),
   fanpackRemove: () => ipcRenderer.invoke('fanpack:remove'),
+  modsProfiles: () => ipcRenderer.invoke('mods:profiles'),
+  modsSaveProfile: (key) => ipcRenderer.invoke('mods:save-profile', key),
+  modsDeleteProfile: (key) => ipcRenderer.invoke('mods:delete-profile', key),
+  modsApplyProfile: (key) => ipcRenderer.invoke('mods:apply-profile', key),
+  modsEnableAll: () => ipcRenderer.invoke('mods:enable-all'),
+  modsList: () => ipcRenderer.invoke('mods:list'),
+  modsToggle: (id, enabled) => ipcRenderer.invoke('mods:toggle', id, enabled),
   getTenrpPackInfo: () => ipcRenderer.invoke('tenrp:pack-info'),
   installTenrpPack: (opts = {}) =>
     ipcRenderer.invoke('tenrp:install-pack', typeof opts === 'string' ? { targetDir: opts } : opts),
