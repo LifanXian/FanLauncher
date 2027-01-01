@@ -1,5 +1,5 @@
 {
-  "duration": 12,
+  "duration": 14,
   "hold": 4,
   "music": "assets/cinematic/intro.m4a",
   "scenes": [
@@ -11,10 +11,10 @@
       "layout": "photo"
     },
     {
-      "image": "assets/cinematic/foto-rachel-spbu.webp",
+      "image": "assets/cinematic/foto-rachel-mobil.webp",
       "tag": "Warga Kota",
-      "name": "Rachel Ayyubi",
-      "theme": "sunset",
+      "name": "Rachel Ayubbi",
+      "theme": "biru",
       "layout": "photo"
     },
     {
@@ -25,9 +25,9 @@
       "layout": "photo"
     },
     {
-      "image": "assets/cinematic/foto-rachel-mobil.webp",
-      "tag": "Warga Kota",
-      "name": "Rachel Ayyubi",
+      "image": "assets/cinematic/foto-trizanami.webp",
+      "tag": "Influencer",
+      "name": "Trizanami",
       "theme": "biru",
       "layout": "photo"
     },
@@ -41,8 +41,15 @@
     {
       "image": "assets/cinematic/foto-rachel-senja.webp",
       "tag": "Warga Kota",
-      "name": "Rachel Ayyubi",
+      "name": "Rachel Ayubbi",
       "theme": "malam",
+      "layout": "photo"
+    },
+    {
+      "image": "assets/cinematic/foto-trio.webp",
+      "tag": "Warga Kota",
+      "name": "Jaer, Fans Corleon & Trizanami",
+      "theme": "senja",
       "layout": "photo"
     }
   ]

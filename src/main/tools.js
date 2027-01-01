@@ -106,4 +106,5 @@ module.exports = function registerTools(ipcMain, { app, shell, getGtaPath, isGta
   ipcMain.handle('tools:check', () => run(false));
   ipcMain.handle('tools:repair', () => run(true));
   ipcMain.handle('tools:logs', collectLogs);
+  return { run };
 };

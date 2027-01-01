@@ -23,12 +23,22 @@ require('./fanpack')(
   () => isGtaRunningWin()
 );
 require('./gallery')(ipcMain, app);
-require('./content')(ipcMain, app);
-require('./tools')(ipcMain, {
+const content = require('./content')(ipcMain, app);
+const online = require('./online')(ipcMain, { readJson: content.readJson, loadStore: () => loadStore() });
+const tools = require('./tools')(ipcMain, {
   app,
   shell,
   getGtaPath: async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,
   isGtaRunning: () => isGtaRunningWin(),
+});
+const features = require('./features')(ipcMain, {
+  app,
+  dialog,
+  loadStore: () => loadStore(),
+  saveStore: (patch) => saveStore(patch),
+  getGtaPath: async () => loadStore().gtaPath || (await detectSampRegistry()).gtaPath,
+  isGtaRunning: () => isGtaRunningWin(),
+  checkFiles: () => tools.run(false),
 });
 let clientSyncBusy = false;
 
@@ -164,6 +174,15 @@ async function resolveUserdataPath() {
 }
 
 // ==================== AUTO-UPDATER (GitHub Releases) ====================
+let lastUpdate = null;
+
+function pushUpdate(data) {
+  // 'checking' / 'error' tidak boleh menimpa update yang sudah selesai diunduh
+  if (lastUpdate?.status === 'downloaded' && data.status !== 'downloaded') return;
+  lastUpdate = { ...(lastUpdate?.version ? { version: lastUpdate.version } : {}), ...data };
+  sendToWindow('update-status', lastUpdate);
+}
+
 function setupAutoUpdater() {
   if (updaterInitialized) return;
   updaterInitialized = true;
@@ -176,11 +195,11 @@ function setupAutoUpdater() {
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on('checking-for-update', () => {
-    sendToWindow('update-status', { status: 'checking', message: 'Memeriksa pembaruan launcher...' });
+    pushUpdate({ status: 'checking', message: 'Memeriksa pembaruan launcher...' });
   });
 
   autoUpdater.on('update-available', (info) => {
-    sendToWindow('update-status', {
+    pushUpdate({
       status: 'available',
       version: info?.version || '',
       message: `Update v${info?.version || ''} ditemukan, sedang mengunduh...`,
@@ -188,7 +207,7 @@ function setupAutoUpdater() {
   });
 
   autoUpdater.on('update-not-available', () => {
-    sendToWindow('update-status', {
+    pushUpdate({
       status: 'up-to-date',
       version: app.getVersion(),
       message: 'FanLauncher sudah menggunakan versi terbaru.',
@@ -196,7 +215,7 @@ function setupAutoUpdater() {
   });
 
   autoUpdater.on('download-progress', (progress) => {
-    sendToWindow('update-status', {
+    pushUpdate({
       status: 'downloading',
       percent: Math.round(progress?.percent || 0),
       bytesPerSecond: progress?.bytesPerSecond || 0,
@@ -207,34 +226,15 @@ function setupAutoUpdater() {
 
   autoUpdater.on('update-downloaded', (info) => {
     const nextVer = info?.version || 'terbaru';
-    sendToWindow('update-status', {
+    pushUpdate({
       status: 'downloaded',
       version: nextVer,
       message: `Update v${nextVer} siap dipasang.`,
     });
-
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      dialog
-        .showMessageBox(mainWindow, {
-          type: 'info',
-          title: 'Update FanLauncher Tersedia',
-          message: `FanLauncher versi ${nextVer} sudah selesai diunduh.`,
-          detail: 'Restart launcher sekarang untuk memasang pembaruan?',
-          buttons: ['Restart Sekarang', 'Nanti'],
-          defaultId: 0,
-          cancelId: 1,
-        })
-        .then((res) => {
-          if (res.response === 0) {
-            autoUpdater.quitAndInstall();
-          }
-        })
-        .catch(() => {});
-    }
   });
 
   autoUpdater.on('error', (err) => {
-    sendToWindow('update-status', {
+    pushUpdate({
       status: 'error',
       message: err?.message || 'Gagal memeriksa update.',
     });
@@ -292,18 +292,19 @@ function sanitizeServerForRenderer(server) {
   return safe;
 }
 
-async function syncPartnerServers(existingServers = []) {
+async function syncPartnerServers(existingServers = [], skip = new Set()) {
   let servers = Array.isArray(existingServers) ? existingServers.map((s) => ({ ...s })) : [];
   let changed = false;
 
   for (const p of PARTNER_SERVERS) {
-    if (!p.ipSourceUrl || !isPublicHttpUrl(p.ipSourceUrl)) continue;
+    if (skip.has(p.partnerId) || !p.ipSourceUrl || !isPublicHttpUrl(p.ipSourceUrl)) continue;
     let parsed = null;
     try {
       const txt = await fetchTextWithTimeout(p.ipSourceUrl, 4500);
       parsed = parseIpPortText(txt, p.defaultPort || 7777);
     } catch {}
-    if (!parsed) continue;
+    // abaikan kalau sumber resmi belum diperbarui dan masih memberi IP lama
+    if (!parsed || MOVED_SERVERS[srvKey(parsed)]) continue;
 
     const nextKey = srvKey(parsed);
     const prevPartnerIdx = servers.findIndex(
@@ -492,6 +493,16 @@ function loadDefaultServers() {
   }
 }
 
+// IP lama server partner -> IP baru (setelan pemain ikut dipindahkan otomatis)
+const MOVED_SERVERS = { '82.25.36.26:7774': '82.47.140.10' };
+
+function moveServers(list) {
+  const seen = new Set();
+  return list
+    .map((s) => (s && MOVED_SERVERS[srvKey(s)] ? { ...s, ip: MOVED_SERVERS[srvKey(s)] } : s))
+    .filter((s) => s && !seen.has(srvKey(s)) && seen.add(srvKey(s)));
+}
+
 function loadStore() {
   const defaults = {
     gtaPath: '',
@@ -528,8 +539,8 @@ function loadStore() {
       wallpaperUrl: wp,
       autoMinimize: autoMin,
       autoMinimizeOnGame: autoMin,
-      servers: Array.isArray(saved.servers) ? saved.servers : defaults.servers,
-      history: Array.isArray(saved.history) ? saved.history : [],
+      servers: moveServers(Array.isArray(saved.servers) ? saved.servers : defaults.servers),
+      history: moveServers(Array.isArray(saved.history) ? saved.history : []),
     };
   } catch (err) {
     console.error('[FanLauncher] Gagal membaca config:', err.message);
@@ -904,6 +915,9 @@ function startGtaExitWatcher() {
         const alive = await isGtaRunningWin();
         if (!alive) {
           stopGtaExitWatcher();
+          features.endSession();
+          online.clearActivity();
+          features.restore();
           sendToWindow('gta-exited', { ok: true });
           if (mainWindow && !mainWindow.isDestroyed()) {
             if (mainWindow.isMinimized()) mainWindow.restore();
@@ -1815,8 +1829,19 @@ async function handleLaunchGame(_event, payload = {}) {
     if (await isGtaRunningWin()) {
       return { ok: false, error: 'Tutup GTA San Andreas terlebih dahulu.' };
     }
-    const sync = await syncClient(normalized.gtaPath, { ip: normalized.ip, port: normalized.port }, (st) => sendToWindow('launch-status', st));
-    if (!sync.ok) return sync;
+    // pulihkan sisa Mode Aman sebelumnya sebelum memulai lagi
+    features.restore();
+    if (payload && payload.safeMode) {
+      try {
+        features.disable(normalized.gtaPath);
+      } catch (err) {
+        features.restore();
+        return { ok: false, error: `Mode Aman gagal: ${err.message}` };
+      }
+    } else {
+      const sync = await syncClient(normalized.gtaPath, { ip: normalized.ip, port: normalized.port }, (st) => sendToWindow('launch-status', st));
+      if (!sync.ok) return sync;
+    }
   } finally {
     clientSyncBusy = false;
   }
@@ -1849,12 +1874,20 @@ async function handleLaunchGame(_event, payload = {}) {
         }, delay);
 
         if (status.step === 'running') {
+          features.startSession(normalized);
+          online.setActivity(normalized.hostname);
           startGtaExitWatcher();
         }
       }
     });
   } catch (err) {
+    features.restore();
     return { ok: false, error: err.message || 'Gagal menjalankan game.' };
+  }
+
+  if (payload && payload.safeMode) {
+    if (result && result.ok) features.watchRestore();
+    else features.restore();
   }
 
   if (result && result.ok && normalized.ip) {
@@ -1909,7 +1942,10 @@ ipcMain.handle('check-for-updates', async () => {
   }
 });
 
-ipcMain.handle('install-update', () => {
+ipcMain.handle('update:last', () => lastUpdate);
+
+ipcMain.handle('install-update', async () => {
+  if (await isGtaRunningWin()) return { ok: false, error: 'Tutup GTA San Andreas dulu.' };
   if (app.isPackaged) {
     autoUpdater.quitAndInstall();
   }
@@ -1942,8 +1978,16 @@ ipcMain.handle('get-bootstrap', async () => {
   } catch {}
 
   // Sinkronisasi diam-diam IP terbaru server partnership (tanpa membocorkan link ipserver.txt)
+  // daftar partner dari data/partners.json di GitHub (bisa diubah tanpa rilis)
+  const { partners } = await online.load();
   try {
-    const partnerSync = await syncPartnerServers(servers);
+    const moved = online.applyPartners(servers, partners);
+    if (JSON.stringify(moved) !== JSON.stringify(servers)) {
+      servers = moved;
+      config = saveStore({ servers });
+    }
+    const skip = new Set(partners.filter((p) => !p.autoIp).map((p) => p.partnerId));
+    const partnerSync = await syncPartnerServers(servers, skip);
     servers = partnerSync.servers;
     if (partnerSync.changed) {
       config = saveStore({ servers });
@@ -1974,6 +2018,7 @@ ipcMain.handle('get-bootstrap', async () => {
   return {
     ok: true,
     version,
+    partners,
     appVersion: version,
     config: {
       ...config,

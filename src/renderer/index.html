@@ -23,25 +23,28 @@
           <img src="../../assets/icon.png" alt="FanStudio" class="brand-icon" />
         </button>
         <nav class="topnav">
-          <button class="nav-link active" data-tab="home">
+          <button class="nav-link active" data-tab="home" title="Beranda">
             <i class="bi bi-house-door-fill me-1"></i>Beranda
           </button>
-          <button class="nav-link" data-tab="servers">
+          <button class="nav-link" data-tab="servers" title="Server">
             <i class="bi bi-hdd-network-fill me-1"></i>Server
           </button>
-          <button class="nav-link" data-tab="news">
+          <button class="nav-link" data-tab="news" title="Berita">
             <i class="bi bi-newspaper me-1"></i>Berita
           </button>
-          <button class="nav-link" data-tab="forum">
+          <button class="nav-link" data-tab="forum" title="Forum">
             <i class="bi bi-chat-square-text-fill me-1"></i>Forum
           </button>
-          <button class="nav-link" data-tab="gallery">
+          <button class="nav-link" data-tab="gallery" title="Gallery">
             <i class="bi bi-images me-1"></i><span>Gallery</span>
           </button>
-          <button class="nav-link" data-tab="files">
+          <button class="nav-link" data-tab="stats" title="Riwayat Main">
+            <i class="bi bi-clock-history me-1"></i><span>Riwayat</span>
+          </button>
+          <button class="nav-link" data-tab="files" title="File &amp; Mod">
             <i class="bi bi-folder2-open me-1"></i>File &amp; Mod
           </button>
-          <button class="nav-link" data-tab="settings">
+          <button class="nav-link" data-tab="settings" title="Pengaturan">
             <i class="bi bi-sliders me-1"></i>Pengaturan
           </button>
         </nav>
@@ -94,6 +97,18 @@
         <div class="fivem-grid">
           <!-- Left / Main Column -->
           <div class="fivem-left">
+            <div id="announce" class="mod-alert hidden">
+              <i class="bi bi-megaphone-fill"></i>
+              <span id="announce-text"></span>
+              <button type="button" class="mini-btn hidden" id="announce-link" data-external-url="">Info</button>
+              <button type="button" class="mini-btn ghost" id="announce-close">Tutup</button>
+            </div>
+            <div id="mod-alert" class="mod-alert hidden">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span id="mod-alert-text"></span>
+              <button type="button" class="mini-btn" id="btn-mod-alert-fix">Lihat &amp; Perbaiki</button>
+              <button type="button" class="mini-btn ghost" id="btn-mod-alert-close">Tutup</button>
+            </div>
             <!-- Play Header Strip -->
             <div class="play-header">
               <button id="btn-home-play" class="play-heading-btn">
@@ -139,7 +154,7 @@
                   </div>
                   <div class="hero-meta">
                     <h1 id="hero-name">[VOICE] Ten Roleplay | update everyday</h1>
-                    <div id="hero-sub" class="hero-sub">82.25.36.26:7774 • Tekan Refresh untuk data langsung</div>
+                    <div id="hero-sub" class="hero-sub">82.47.140.10:7774 • Tekan Refresh untuk data langsung</div>
                     <div class="hero-stats-inline">
                       <span class="pill-stat" id="hero-ping"><i class="dot"></i> -- ms</span>
                       <span class="pill-stat" id="hero-players"><i class="bi bi-people me-1"></i>-- / -- pemain</span>
@@ -156,6 +171,13 @@
                     <button id="btn-hero-inspect" class="btn-glass-sm">
                       <i class="bi bi-info-circle me-1"></i>Detail Server
                     </button>
+                    <button id="btn-partner-discord" class="btn-glass-sm btn-partner-discord hidden" data-external-url="">
+                      <i class="bi bi-discord me-1"></i>Discord Server
+                    </button>
+                    <label class="safe-toggle" title="Masuk tanpa mod tambahan (FanClient, TenPack, aset server). Pakai kalau karakter sering stuck.">
+                      <input type="checkbox" id="chk-safe-mode" />
+                      <i class="bi bi-shield-check"></i> Mode Aman
+                    </label>
                   </div>
                   <div class="hero-tags" id="hero-tags">
                     <span class="tag-chip">San Andreas</span>
@@ -208,6 +230,15 @@
               <div id="feed-updates-list" class="update-feed-list">
                 <article class="update-card is-latest">
                   <div class="update-card-top">
+                    <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.8</span>
+                    <span class="update-date">1 Jan 2027</span>
+                  </div>
+                  <div class="update-title">Mode Aman, Antrian &amp; Riwayat Main</div>
+                  <p><strong>Mode Aman</strong> kalau karakter stuck, antrian server penuh, grafik <strong>Riwayat Main</strong>, dan export/import setelan.</p>
+                </article>
+
+                <article class="update-card">
+                  <div class="update-card-top">
                     <span class="update-badge badge-new"><i class="bi bi-rocket-takeoff-fill me-1"></i>v1.0.7</span>
                     <span class="update-date">30 Des 2026</span>
                   </div>
@@ -221,7 +252,7 @@
                     <span class="update-date">30 Des 2026</span>
                   </div>
                   <div class="update-title">Cinematic Masuk Kota Baru</div>
-                  <p>Cinematic 10 detik sebelum masuk kota dengan background baru, karakter <strong>Fans Corleon</strong> &amp; <strong>Rachel Ayyubi</strong>, serta skin <code>Exclusive Partnership</code>.</p>
+                  <p>Cinematic 10 detik sebelum masuk kota dengan background baru, karakter <strong>Fans Corleon</strong> &amp; <strong>Rachel Ayubbi</strong>, serta skin <code>Exclusive Partnership</code>.</p>
                 </article>
 
                 <article class="update-card">
@@ -325,7 +356,7 @@
                 </button>
               </div>
 
-              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.7</div>
+              <div class="feed-footer-ver" id="launcher-version">FanLauncher v1.0.8</div>
             </div>
           </aside>
         </div>
@@ -702,7 +733,7 @@
                 </div>
                 <h3>Paket Wajib Server Ten Roleplay (TenRP)</h3>
                 <p class="muted-sm mb-0">
-                  Pasang file plugin <code>.asi</code> khusus untuk bermain di server <strong>Ten Roleplay</strong> (<code>82.25.36.26:7774</code>) langsung dari paket bawaan launcher (<code>pack/</code>) ke root folder GTA San Andreas yang aktif di atas.
+                  Pasang file plugin <code>.asi</code> khusus untuk bermain di server <strong>Ten Roleplay</strong> (<code>82.47.140.10:7774</code>) langsung dari paket bawaan launcher (<code>pack/</code>) ke root folder GTA San Andreas yang aktif di atas.
                 </p>
               </div>
             </div>
@@ -732,7 +763,7 @@
             </div>
             <div class="tenrp-meta-item">
               <span>Server Partner</span>
-              <strong>Ten Roleplay (82.25.36.26:7774)</strong>
+              <strong>Ten Roleplay (82.47.140.10:7774)</strong>
             </div>
           </div>
 
@@ -747,6 +778,18 @@
             <div class="dl-meta" id="tenrp-meta">0 / 0 file • Menyiapkan file...</div>
           </div>
         </div>
+      </section>
+
+      <!-- ==================== VIEW: RIWAYAT MAIN ==================== -->
+      <section id="view-stats" class="view">
+        <div class="stats-head">
+          <div>
+            <div class="tools-title"><i class="bi bi-bar-chart-fill me-2"></i>Riwayat Main</div>
+            <p class="tools-desc">Lama bermain per server, dicatat sejak v1.0.8.</p>
+          </div>
+          <button type="button" class="mini-btn ghost" id="btn-stats-clear">Hapus Riwayat</button>
+        </div>
+        <div id="stats-body"></div>
       </section>
 
       <!-- ==================== VIEW: SETTINGS ==================== -->
@@ -830,7 +873,7 @@
               <img src="../../assets/logo-full.png" alt="FanStudio" class="about-logo" />
               <div>
                 <strong>FanLauncher</strong>
-                <div class="muted-sm">Versi 1.0.7 • Dibuat oleh FanStudio</div>
+                <div class="muted-sm">Versi 1.0.8 • Dibuat oleh FanStudio</div>
                 <div class="muted-sm">Mendukung SA-MP 0.3.7 &amp; open.mp di Windows 10/11 (64-bit).</div>
               </div>
             </div>
@@ -842,6 +885,14 @@
             <button type="button" class="mini-btn hidden" id="btn-tools-repair"><i class="bi bi-wrench me-1"></i>Perbaiki</button>
             <button type="button" class="mini-btn ghost" id="btn-tools-logs"><i class="bi bi-file-earmark-zip me-1"></i>Kirim Log</button>
             <div id="tools-output" class="muted-sm"></div>
+          </div>
+          <div class="glass-panel card-pad">
+            <div class="tools-title"><i class="bi bi-arrow-left-right me-2"></i>Pindahkan Setelan</div>
+            <p class="tools-desc">Simpan setelan launcher, daftar server, dan file .ini mod ke satu file zip. File ini berisi password server tersimpan, jadi jangan dibagikan.</p>
+            <button type="button" class="mini-btn" id="btn-settings-export"><i class="bi bi-upload me-1"></i>Export</button>
+            <button type="button" class="mini-btn ghost" id="btn-settings-import"><i class="bi bi-download me-1"></i>Import</button>
+            <label class="fx-row"><input type="checkbox" id="chk-notify-fav" /> Beri notifikasi saat server favorit online lagi / ada slot</label>
+            <label class="fx-row"><input type="checkbox" id="chk-discord" /> Tampilkan status main di Discord</label>
           </div>
         </div>
       </section>
@@ -881,7 +932,7 @@
     <div class="modal-box glass-panel">
       <h3><i class="bi bi-plus-circle-fill bi-glow-pink me-2"></i>Tambah Server SA-MP</h3>
       <label class="field-label">Alamat IP atau Domain:Port</label>
-      <input id="add-srv-addr" type="text" class="text-input" placeholder="Contoh: 82.25.36.26:7774" />
+      <input id="add-srv-addr" type="text" class="text-input" placeholder="Contoh: 82.47.140.10:7774" />
       <label class="field-label">Nama Label (Opsional, otomatis diperbarui saat query)</label>
       <input id="add-srv-name" type="text" class="text-input" placeholder="Contoh: Server Roleplay Indonesia" />
       <label class="field-label">Password Server (Kosongkan jika publik)</label>
@@ -1019,10 +1070,42 @@
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
+  <div id="update-panel" class="update-panel hidden">
+    <div class="up-row"><strong id="up-title"></strong><b id="up-pct"></b></div>
+    <div class="up-track"><i id="up-bar"></i></div>
+    <div class="up-row"><span id="up-meta"></span>
+      <span class="up-actions">
+        <button type="button" class="mini-btn ghost hidden" id="up-later">Nanti</button>
+        <button type="button" class="mini-btn hidden" id="up-restart">Restart Sekarang</button>
+      </span>
+    </div>
+  </div>
+
+  <div id="modal-whatsnew" class="modal-backdrop hidden">
+    <div class="modal-box glass-panel">
+      <div class="tools-title" id="wn-title"></div>
+      <ul id="wn-list" class="wn-list"></ul>
+      <div class="modal-actions"><button type="button" class="btn-crimson" id="wn-ok">Mengerti</button></div>
+    </div>
+  </div>
+
+  <div id="modal-queue" class="modal-backdrop hidden">
+    <div class="modal-box glass-panel">
+      <div class="tools-title"><i class="bi bi-hourglass-split me-2"></i>Server Penuh, Kamu Dalam Antrian</div>
+      <p class="tools-desc" id="queue-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-glass-sm" id="btn-queue-cancel">Batal</button>
+        <button type="button" class="btn-crimson" id="btn-queue-force">Coba Masuk Sekarang</button>
+      </div>
+    </div>
+  </div>
+
   <div id="gallery-lightbox" class="gallery-lightbox hidden"><img alt="" /></div>
   <script src="renderer.js"></script>
   <script src="gallery.js"></script>
   <script src="extras.js"></script>
+  <script src="features.js"></script>
+  <script src="online.js"></script>
   <script src="cinematic.js"></script>
   <script src="fanpack-card.js"></script>
   <script src="i18n.js"></script>

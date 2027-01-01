@@ -34,6 +34,7 @@
   .cine-line{width:34vw;height:6px;background:rgba(0,0,0,.6);margin-top:2vh}
   .cine-line b{display:block;height:100%;width:0;background:#f0125a}
   .cine-photo-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(26px) brightness(.45) saturate(1.3)}
+  .cine-photo-bg ~ .cine-name{max-width:40vw}
   .cine-photo{position:absolute;right:6vw;top:10vh;height:80vh;max-width:56vw;object-fit:contain;border-radius:14px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
   .on .cine-photo{animation:cinePhoto ${SCENE + 700}ms ease-out both}
   @keyframes cinePhoto{from{transform:translateX(40px) scale(.97)}to{transform:none}}
@@ -53,11 +54,11 @@
 
   let scenes = [
     { sky: ['#2b1055', '#ff5e62', '#ffc15e'], sun: [1150, 520], far: '#6b2456', near: '#1c0a1f',
-      img: '../../assets/cinematic/keluarga.webp', at: 'right:6vw', tag: 'Warga Kota', name: 'Fans Corleon & Rachel Ayyubi' },
+      img: '../../assets/cinematic/keluarga.webp', at: 'right:6vw', tag: 'Warga Kota', name: 'Fans Corleon & Rachel Ayubbi' },
     { sky: ['#050a24', '#1d2b64', '#7b4397'], sun: [1300, 200], far: '#1b1f4a', near: '#07081a', night: true,
       img: '../../assets/cinematic/fanscorleon.webp', at: 'right:12vw', tag: 'Drip Boy', name: 'Fans Corleon' },
     { sky: ['#3a0d3f', '#e0165c', '#ff9a44'], sun: [1050, 560], far: '#7a1747', near: '#190716',
-      img: '../../assets/cinematic/rachel.webp', at: 'right:14vw', tag: 'Warga Kota', name: 'Rachel Ayyubi' },
+      img: '../../assets/cinematic/rachel.webp', at: 'right:14vw', tag: 'Warga Kota', name: 'Rachel Ayubbi' },
     { sky: ['#04122e', '#0b3d91', '#3fa9f5'], sun: [1200, 240], far: '#10326b', near: '#050d22', night: true,
       img: '../../assets/cinematic/exclusive.webp', at: 'right:12vw', tag: 'Exclusive Partnership', name: '60s BLOCC', gold: true },
   ];

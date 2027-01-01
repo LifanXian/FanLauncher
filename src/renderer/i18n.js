@@ -69,7 +69,7 @@
         '#view-settings .settings-grid > div:last-child > p.muted-sm': 'Gunakan gambar malam Grove Street Families bawaan atau pilih wallpaper pilihan Anda sendiri (.jpg / .png / .webp).',
         '#set-launch-mode option[value="samp"]': 'Otomatis (Direct Inject samp.dll / fallback samp.exe)',
         '#set-launch-mode option[value="custom"]': 'Kustom (Custom Executable / Injector Arguments)',
-        '.about-card .muted-sm:nth-of-type(1)': 'Versi 1.0.7 • Dibuat oleh FanStudio',
+        '.about-card .muted-sm:nth-of-type(1)': 'Versi 1.0.8 • Dibuat oleh FanStudio',
         '.about-card .muted-sm:nth-of-type(2)': 'Mendukung SA-MP 0.3.7 &amp; open.mp di Windows 10/11 (64-bit).'
       },
       placeholders: {
@@ -159,7 +159,7 @@
         '#view-settings .settings-grid > div:last-child > p.muted-sm': 'Use the default Grove Street Families night image or choose your own wallpaper (.jpg / .png / .webp).',
         '#set-launch-mode option[value="samp"]': 'Automatic (Direct Inject samp.dll / fallback samp.exe)',
         '#set-launch-mode option[value="custom"]': 'Custom (Custom Executable / Injector Arguments)',
-        '.about-card .muted-sm:nth-of-type(1)': 'Version 1.0.7 • Created by FanStudio',
+        '.about-card .muted-sm:nth-of-type(1)': 'Version 1.0.8 • Created by FanStudio',
         '.about-card .muted-sm:nth-of-type(2)': 'Supports SA-MP 0.3.7 &amp; open.mp on Windows 10/11 (64-bit).'
       },
       placeholders: {

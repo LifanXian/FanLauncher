@@ -42,4 +42,6 @@ module.exports = function registerContent(ipcMain, app) {
       return { ok: false, items: [] };
     }
   });
+
+  return { readJson };
 };

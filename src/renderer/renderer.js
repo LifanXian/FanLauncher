@@ -66,7 +66,6 @@ const state = {
   autoCloseTimer: null,
   launchCompleted: false,
   isRefreshing: false,
-  lastUpdateToastAt: 0,
   audioCtx: null,
   audioNodes: null,
   audioPlaying: false,
@@ -83,7 +82,7 @@ const $ = (id) => document.getElementById(id);
 
 const PARTNER_SERVERS = [
   {
-    ip: '82.25.36.26',
+    ip: '82.47.140.10',
     port: 7774,
     hostname: '[VOICE] Ten Roleplay | update everyday',
     partner: true,
@@ -107,7 +106,7 @@ function applyPartnerServers(list) {
 
   PARTNER_SERVERS.forEach((p) => {
     const pk = srvKey(p);
-    const existing = arr.find((s) => srvKey(s) === pk);
+    const existing = arr.find((s) => srvKey(s) === pk) || arr.find((s) => s.partnerId === p.partnerId);
     if (existing) {
       existing.partner = true;
       existing.partnerId = existing.partnerId || p.partnerId;
@@ -400,7 +399,7 @@ function updateSummary() {
   $('count-hist').textContent = state.history.length;
   $('home-subtitle').textContent = `${favs.length} server favorit • ${onlineCount} aktif merespons UDP`;
   $('display-nickname').textContent = state.config.nickname || 'Player';
-  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.7'}`;
+  $('launcher-version').textContent = `FanLauncher v${state.version || '1.0.8'}`;
 }
 
 // ==================== HOME VIEW ====================
@@ -420,6 +419,11 @@ function renderHome() {
     $('hero-sub').textContent = `${activeSrv.ip}:${activeSrv.port}` + (q && q.online ? ` • ${q.gamemode} • ${q.language}` : (q ? ` • ${q.error || 'Offline'}` : ' • Belum di-query'));
     applyServerImage('hero-name', state.serverImages[k] || activeSrv.imageUrl || activeSrv.bannerUrl || '');
     applyHeroBackground(activeSrv);
+
+    const partnerLink = PARTNER_SERVERS.find((p) => p.partnerId === activeSrv.partnerId)?.discord || '';
+    const discordBtn = $('btn-partner-discord');
+    discordBtn.classList.toggle('hidden', !partnerLink);
+    discordBtn.dataset.externalUrl = partnerLink;
 
     const pingEl = $('hero-ping');
     pingEl.className = 'pill-stat';
@@ -1310,6 +1314,7 @@ async function querySingleServer(srv, detailed = false) {
   }
 
   state.liveMap[k] = res;
+  window.fanWatch?.(srv, res);
   if (res && isSafeImageUrl(res.imageUrl)) {
     state.serverImages[k] = res.imageUrl;
   } else if (res && res.online) {
@@ -2180,14 +2185,20 @@ function initiateConnectFlow(srv) {
     }
   };
 
+  const enter = (pwd) => {
+    // hook antrian (features.js renderer) — menunggu kalau server penuh
+    if (window.fanQueue) window.fanQueue(srv, () => proceed(pwd));
+    else proceed(pwd);
+  };
+
   if (needsPass) {
     $('pwd-server-label').textContent = `Server "${(q && q.hostname) || srv.ip}" memerlukan password.`;
     $('input-server-pwd').value = '';
     $('modal-password').classList.remove('hidden');
     $('input-server-pwd').focus();
-    state.passwordCallback = proceed;
+    state.passwordCallback = enter;
   } else {
-    proceed(srv.password || '');
+    enter(srv.password || '');
   }
 }
 
@@ -2267,7 +2278,7 @@ async function startRealLoading(nickname) {
   state.launchCompleted = false;
   clearTimeout(state.autoCloseTimer);
   $('load-server-name').textContent = pl.hostname;
-  $('load-server-meta').textContent = `${pl.ip}:${pl.port} • ${nickname}`;
+  $('load-server-meta').textContent = `${pl.ip}:${pl.port} • ${nickname}${state.config.safeMode ? ' • Mode Aman' : ''}`;
   applyServerImage('load-server-name', state.serverImages[srvKey(pl)] || '');
   $('load-title').textContent = 'Menyiapkan Koneksi...';
   $('load-detail').textContent = 'Menginisialisasi protokol peluncuran...';
@@ -2292,7 +2303,7 @@ async function startRealLoading(nickname) {
 
   let res;
   try {
-    res = await window.fanAPI.launchGame({ ...pl, nickname });
+    res = await window.fanAPI.launchGame({ ...pl, nickname, safeMode: Boolean(state.config.safeMode) });
   } catch (err) {
     res = { ok: false, error: (err && err.message) || 'Gagal menjalankan game.' };
   }
@@ -2919,22 +2930,6 @@ function wireEvents() {
     }
   };
 
-  // Auto-updater push status (GitHub Releases)
-  window.fanAPI.onUpdateStatus?.((u) => {
-    if (!u || !u.status) return;
-    const now = Date.now();
-    if (u.status === 'available') {
-      toast(u.message || `Update v${u.version || ''} ditemukan, mengunduh...`, 'info');
-    } else if (u.status === 'downloading') {
-      if (now - state.lastUpdateToastAt > 15000) {
-        state.lastUpdateToastAt = now;
-        toast(`Mengunduh update launcher (${u.percent || 0}%)...`, 'info');
-      }
-    } else if (u.status === 'downloaded') {
-      toast(u.message || `Update v${u.version || ''} siap dipasang.`, 'ok');
-    }
-  });
-
   // Real-time IPC push listeners
   window.fanAPI.onLaunchStatus?.((data) => {
     if (!data) return;
@@ -3040,8 +3035,15 @@ async function init() {
 
   try {
     const data = await window.fanAPI.getBootstrap();
-    state.version = data.version || data.appVersion || '1.0.7';
+    state.version = data.version || data.appVersion || '1.0.8';
     state.config = data.config || {};
+    // alamat partner terbaru dari GitHub menggantikan daftar bawaan
+    (data.partners || []).forEach((p) => {
+      const i = PARTNER_SERVERS.findIndex((x) => x.partnerId === p.partnerId);
+      const next = p.autoIp && i >= 0 ? { ...PARTNER_SERVERS[i], discord: p.discord } : p;
+      if (i >= 0) PARTNER_SERVERS[i] = next;
+      else PARTNER_SERVERS.push(next);
+    });
     state.servers = applyPartnerServers(data.servers || []);
     state.history = data.history || [];
     state.registry = data.registry || null;

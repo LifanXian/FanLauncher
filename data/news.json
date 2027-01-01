@@ -2,12 +2,22 @@
   "updatedAt": "30 Des 2026",
   "items": [
     {
+      "id": "news-launcher-v108",
+      "category": "launcher",
+      "title": "FanLauncher v1.0.8",
+      "summary": "Mode Aman, antrian server penuh, Riwayat Main, export/import, pengumuman, Discord, panel update, dan cinematic baru.",
+      "date": "1 Jan 2027",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/cinematic/foto-trio.webp",
+      "url": "https://github.com/LifanXian/FanLauncher/releases",
+      "urlLabel": "Lihat Rilis"
+    },
+    {
       "id": "news-launcher-v107",
       "category": "launcher",
       "title": "FanLauncher v1.0.7",
       "summary": "Tombol Lewati dan volume lagu intro, hitung mundur event kota, Cek & Perbaiki File, serta Kirim Log.",
       "date": "30 Des 2026",
-      "image": "../../assets/wallpaper.png",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/cinematic/foto-trizanami.webp",
       "url": "https://github.com/LifanXian/FanLauncher/releases",
       "urlLabel": "Lihat Rilis"
     },
@@ -15,7 +25,7 @@
       "id": "news-launcher-v106",
       "category": "launcher",
       "title": "FanLauncher v1.0.6: Cinematic Baru",
-      "summary": "Cinematic 10 detik sebelum masuk kota, background baru, karakter Fans Corleon dan Rachel Ayyubi, serta skin Exclusive Partnership.",
+      "summary": "Cinematic 10 detik sebelum masuk kota, background baru, karakter Fans Corleon dan Rachel Ayubbi, serta skin Exclusive Partnership.",
       "date": "30 Des 2026",
       "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/newupdate.png",
       "url": "https://github.com/LifanXian/FanLauncher/releases",
@@ -82,7 +92,6 @@
       "url": "https://youtu.be/efT1TUFn1f4?si=TlWx1s4pNrzs2tm7",
       "urlLabel": "Tonton Video"
     },
-    
     {
       "id": "news-launcher-v1",
       "category": "launcher",
@@ -103,7 +112,6 @@
       "url": "https://discord.gg/s5qq4ZYKEq",
       "urlLabel": "Info Lengkap"
     },
-
     {
       "id": "news-partnership-server",
       "category": "server",
@@ -144,7 +152,6 @@
       "url": "https://discord.gg/MR6n6xm34c",
       "urlLabel": "Lihat Detail"
     },
-
     {
       "id": "news-partnership-Discord",
       "category": "server",
@@ -155,7 +162,6 @@
       "url": "https://discord.gg/DNhhsKAGr",
       "urlLabel": "Join Discord"
     },
-
     {
       "id": "news-partnership-Discord",
       "category": "server",
@@ -166,14 +172,13 @@
       "url": "https://discord.gg/VqYCPdZXjY",
       "urlLabel": "Join Discord"
     },
-    
     {
       "id": "news-partnership-Discord",
       "category": "server",
       "title": "Resmi Partnership: BlackMarket Vodmosw.ID",
       "summary": "selamat datang di black market, dimana kalian disini bisa menemukan hal-hal yang dibutuhkan, jadi jangan lupa untuk masuk ke black market dan temukan hal yang menarik",
       "date": "29 Des 2026",
-      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/RTM_VODMOSW.ID.png",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/blackmarket.jpeg",
       "url": "https://discord.gg/NseVfaffzX",
       "urlLabel": "Join Discord"
     }

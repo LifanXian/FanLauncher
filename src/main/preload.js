@@ -95,6 +95,15 @@ contextBridge.exposeInMainWorld('fanAPI', {
     return () => ipcRenderer.removeListener('download-progress', fn);
   },
 
+  // v1.0.8
+  fetchAnnouncement: () => ipcRenderer.invoke('online:announcement'),
+  lastUpdateStatus: () => ipcRenderer.invoke('update:last'),
+  autoCheckFiles: () => ipcRenderer.invoke('tools:autocheck'),
+  listPlaytime: () => ipcRenderer.invoke('playtime:list'),
+  clearPlaytime: () => ipcRenderer.invoke('playtime:clear'),
+  exportSettings: () => ipcRenderer.invoke('settings:export'),
+  importSettings: () => ipcRenderer.invoke('settings:import'),
+
   // Launch Game
   launchGame: (payload = {}) => ipcRenderer.invoke('launch-game', payload),
   cancelLaunch: () => ipcRenderer.invoke('cancel-launch'),

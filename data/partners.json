@@ -1,0 +1,23 @@
+{
+  "discordAppId": "",
+  "servers": [
+    {
+      "id": "tenrp",
+      "name": "[VOICE] Ten Roleplay | update everyday",
+      "ip": "82.47.140.10",
+      "port": 7774,
+      "discord": "",
+      "oldIps": ["82.25.36.26:7774"],
+      "autoIp": false
+    },
+    {
+      "id": "teracity",
+      "name": "TeraCity RolePlay",
+      "ip": "31.58.143.154",
+      "port": 7010,
+      "discord": "",
+      "oldIps": [],
+      "autoIp": false
+    }
+  ]
+}
