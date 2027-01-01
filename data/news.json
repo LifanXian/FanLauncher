@@ -1,6 +1,16 @@
 {
-  "updatedAt": "30 Des 2026",
+  "updatedAt": "01 Jan 2027",
   "items": [
+    {
+      "id": "news-influencer-trizanami",
+      "category": "influencer",
+      "title": "Influencer Baru: Trizanami",
+      "summary": "Selamat datang Trizanami sebagai influencer FanLauncher. Saksikan live Trizanami di TikTok dan YouTube.",
+      "date": "01 Jan 2027",
+      "image": "https://raw.githubusercontent.com/LifanXian/FanLauncher/main/assets/cinematic/foto-trizanami.webp",
+      "url": "https://discord.gg/s5qq4ZYKEq",
+      "urlLabel": "Join Discord"
+    },
     {
       "id": "news-launcher-v108",
       "category": "launcher",

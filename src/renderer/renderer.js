@@ -8,7 +8,8 @@ const NEWS_CATEGORY_META = {
   youtube: { label: 'Mod & YouTube', icon: 'bi-youtube', cls: 'cat-youtube' },
   launcher: { label: 'Launcher', icon: 'bi-rocket-takeoff-fill', cls: 'cat-launcher' },
   event: { label: 'Event', icon: 'bi-megaphone-fill', cls: 'cat-event' },
-  partner: { label: 'Partner', icon: 'bi-patch-check-fill', cls: 'cat-partner' }
+  partner: { label: 'Partner', icon: 'bi-patch-check-fill', cls: 'cat-partner' },
+  influencer: { label: 'Influencer', icon: 'bi-stars', cls: 'cat-influencer' }
 };
 
 const FIREBASE_DB_URL = 'https://fanlauncher-forum-default-rtdb.asia-southeast1.firebasedatabase.app';

@@ -21,6 +21,7 @@
   setInterval(loadAnnouncement, 5 * 60000);
 
   const NEWS = [
+    'Influencer baru: Trizanami, plus kategori Influencer di News',
     'Mode Aman untuk masuk tanpa mod tambahan',
     'Antrian otomatis kalau server penuh',
     'Notifikasi server favorit & cek file otomatis',

@@ -2754,3 +2754,9 @@ code {
 .wn-list { margin:10px 0 0; padding-left:18px; line-height:1.9; font-size:13px; }
 .btn-partner-discord { border-color:var(--discord); background:rgba(88,101,242,.35); }
 .btn-partner-discord.hidden { display:none; }
+
+.news-badge.cat-influencer {
+  color: #f0abfc;
+  background: rgba(192, 38, 211, 0.18);
+  border: 1px solid rgba(192, 38, 211, 0.4);
+}

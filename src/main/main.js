@@ -598,7 +598,7 @@ function parseValidPort(rawPort) {
 // ==================== NEWS FEED (Mode Dev Lokal + GitHub JSON) ====================
 function normalizeNewsPayload(raw) {
   const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : []);
-  const allowedCats = new Set(['server', 'youtube', 'launcher', 'event', 'partner', 'browser']);
+  const allowedCats = new Set(['server', 'youtube', 'launcher', 'event', 'partner', 'browser', 'influencer']);
   const items = list
     .filter((it) => it && typeof it === 'object' && String(it.title || '').trim())
     .map((it, idx) => {
